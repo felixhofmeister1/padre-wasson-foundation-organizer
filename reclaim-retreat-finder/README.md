@@ -34,13 +34,13 @@ Then open the address it prints (usually http://localhost:3000). `python3 -m htt
 
 ## Deploy on Vercel
 
-This folder is its own site. Deploy it as a separate Vercel project; the repository root is a different app that sits behind a sign-in.
+This folder is its own site, deployed as a separate Vercel project (the repository root is a different app that sits behind a sign-in). The hosted demo is the public, brand-free build: [`tools/build-public.mjs`](tools/build-public.mjs) copies the site into `dist-public/` without the company's name or slogan, and fails if any is left.
 
 1. In Vercel, choose **Add New → Project** and import this repository.
-2. Set **Root Directory** to `reclaim-retreat-finder`.
-3. Leave **Framework Preset** as **Other**, with no build command, then click **Deploy**.
+2. Set **Root Directory** to `reclaim-retreat-finder` and **Framework Preset** to **Other**.
+3. Set **Build Command** to `node tools/build-public.mjs` and **Output Directory** to `dist-public`, then click **Deploy**.
 
-[`vercel.json`](vercel.json) adds security headers and tells search engines not to index the prototype.
+The work lives on a branch, not `main`, so deploy that branch (or set it as the project's production branch). [`vercel.json`](vercel.json) adds security headers and tells search engines not to index the prototype. `npm run build:public` builds the same thing locally.
 
 ## Demo script (about two minutes)
 
@@ -200,5 +200,6 @@ There is no backend, so nothing is sent. On submit, the page validates the addre
 | `js/scenes.js` | The illustrated placeholder images |
 | `fonts/` | Barlow and Barlow Condensed, self-hosted (SIL Open Font License, see `fonts/OFL.txt`) |
 | `data/retreats-2027.csv` | The 2027 retreat feature matrix, as received |
+| `tools/build-public.mjs` | Builds the brand-free public demo into `dist-public/` (the hosted version) |
 | `tools/import-matrix.mjs` | Turns the matrix into `trips.json` (`npm run import`); all mapping rules are at the top |
 | `tests/` | Tests for the matching rules and for `trips.json`: run `npm test` (Node 18 or newer). The ranking scenarios use a frozen copy of the sample trips in `tests/fixtures/`, so replacing `trips.json` doesn't break them. |

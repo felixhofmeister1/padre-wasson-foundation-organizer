@@ -9,6 +9,10 @@ import {
 import { SCENE_NAMES, sceneSVG } from '../js/scenes.js';
 import { formatTrips, matrixToTrips, parseCSV } from '../tools/import-matrix.mjs';
 import { distinctiveThemes, personaFromAnswers, personaFromFilters, shareText, topPlaces } from '../js/persona.js';
+import { buildPublic } from '../tools/build-public.mjs';
+import { mkdtempSync, rmSync as removeDir } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join as joinPath } from 'node:path';
 
 // The live data file (checked for problems) and a frozen copy of the prototype's sample trips
 // (used for the ranking scenarios, so replacing trips.json never breaks them).
@@ -347,5 +351,19 @@ test('every real 2027 filter choice gives a traveller type', () => {
       const p = personaFromFilters({ [key]: value }, shown, trips);
       assert.ok(p && p.name && p.summary, `${key}=${value} gives a type`);
     }
+  }
+});
+
+test('the public build leaves out the brand name and keeps the whole site', () => {
+  const out = buildPublic(joinPath(mkdtempSync(joinPath(tmpdir(), 'public-')), 'site'));
+  try {
+    const html = readFileSync(joinPath(out, 'index.html'), 'utf8');
+    assert.match(html, /<title>Retreat Finder \(prototype\)<\/title>/);
+    assert.doesNotMatch(html, /reclaim|somewhere wild/i);
+    for (const file of ['trips.json', 'js/app.js', 'js/persona.js', 'css/styles.css', 'fonts/barlow-latin-400-normal.woff2']) {
+      assert.ok(readFileSync(joinPath(out, file)).length > 0, `${file} is copied`);
+    }
+  } finally {
+    removeDir(dirname(out), { recursive: true, force: true });
   }
 });

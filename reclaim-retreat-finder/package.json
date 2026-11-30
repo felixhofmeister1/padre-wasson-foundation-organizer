@@ -7,6 +7,7 @@
   "scripts": {
     "start": "npx --yes serve@14 -l 3000 .",
     "import": "node tools/import-matrix.mjs data/retreats-2027.csv > trips.json",
+    "build:public": "node tools/build-public.mjs",
     "test": "node --test tests/*.test.js"
   }
 }
