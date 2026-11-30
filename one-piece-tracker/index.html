@@ -92,7 +92,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .sync[data-s="cloud"] i{background:var(--sea)}
 .sync[data-s="saving"] i,.sync[data-s="connecting"] i{background:var(--gold)}
 .sync[data-s="error"] i{background:var(--red)}
-.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin-top:8px;max-width:560px}
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;margin-top:8px;max-width:680px}
+.t-short{display:none}
 .tab{appearance:none;background:none;border:0;border-bottom:3px solid transparent;padding:8px 4px 9px;font-weight:700;font-size:14px;color:var(--ink-3);text-align:center;border-radius:0}
 .tab:hover{color:var(--ink)}
 .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--gold)}
@@ -309,7 +310,46 @@ textarea.field{width:100%;height:90px;padding:10px;font-family:var(--f-mono);fon
 .tip b{font-size:13.5px}
 .tip .dim{opacity:.75}
 
+/* Calculator & compare */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip-btn{border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px}
+.chip-btn:hover{color:var(--ink);border-color:var(--ink-3)}
+.chip-btn.on{background:var(--btn);color:var(--btn-ink);border-color:transparent}
+.calc-what{margin:0;font-size:14px;color:var(--ink-2)}
+.calc-what b{color:var(--ink)}
+td.me{background:var(--gold-soft);font-weight:800}
+.things{display:flex;flex-direction:column;gap:18px}
+.thing-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:8px}
+.thing{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.thing b{display:block;font-family:var(--f-display);font-weight:400;font-size:26px;line-height:1.1;letter-spacing:.01em;overflow-wrap:anywhere}
+.thing span{display:block;font-weight:700;font-size:13.5px;margin-top:3px}
+.thing small{display:block;font-size:12px;color:var(--ink-2);margin-top:2px}
+.stack{display:flex;gap:2px;height:24px;border-radius:6px;overflow:hidden;background:var(--track)}
+.stack i{display:block;min-width:2px}
+.s-canon{background:var(--gold)}
+.s-filler{background-color:var(--sea);background-image:repeating-linear-gradient(45deg,var(--stripe) 0 2px,transparent 2px 6px)}
+.s-intro{background:var(--ink-3)}
+.split{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.split li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.split li > i{width:14px;height:14px;border-radius:4px;display:block}
+.split li b{font-variant-numeric:tabular-nums}
+.split li small{color:var(--ink-2);font-weight:600;margin-left:8px}
+.cuts{display:flex;flex-direction:column;gap:12px}
+.cut{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;font-size:13.5px}
+.cut .v{font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+.cut .sv{font-weight:600;color:var(--ink-2);font-size:12.5px;margin-left:4px}
+.cut .t{grid-column:1 / -1;height:10px;background:var(--track);border-radius:4px;position:relative;overflow:hidden}
+.cut .t i{position:absolute;inset:0 auto 0 0;background:var(--gold);border-radius:4px}
+.cut.me > span:first-child{font-weight:800}
+.cut.me .t i{background:var(--sea)}
+.sb.ab{grid-template-columns:minmax(110px,200px) minmax(0,1fr) 120px}
+.sb.cur{background:var(--gold-soft);border-radius:8px;padding:4px 6px;margin:-4px -6px}
+.sb .t.f{background-image:repeating-linear-gradient(45deg,var(--stripe) 0 2px,transparent 2px 6px)}
+
 @media (max-width:560px){
+  .sb.ab{grid-template-columns:92px minmax(0,1fr) 98px;font-size:12px}
+  .t-long{display:none}
+  .t-short{display:inline}
   .hero{padding:18px 16px 16px;border-radius:18px}
   .pct-block{text-align:left;margin-left:0}
   .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -318,7 +358,7 @@ textarea.field{width:100%;height:90px;padding:10px;font-family:var(--f-mono);fon
   .arc-side b{display:inline}
   details.saga > summary{padding:14px}
   .sb{grid-template-columns:96px minmax(0,1fr) 70px}
-  .tab{font-size:13px}
+  .tab{font-size:12px;padding-inline:2px}
 }
 @media (prefers-reduced-motion: reduce){
   *{transition:none!important;animation:none!important}
@@ -352,7 +392,8 @@ textarea.field{width:100%;height:90px;padding:10px;font-family:var(--f-mono);fon
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button class="tab" role="tab" data-view="voyage" id="tab-voyage">Voyage</button>
       <button class="tab" role="tab" data-view="arcs" id="tab-arcs">Arcs</button>
-      <button class="tab" role="tab" data-view="planner" id="tab-planner">Planner</button>
+      <button class="tab" role="tab" data-view="calc" id="tab-calc"><span class="t-long">Calculator</span><span class="t-short">Calc</span></button>
+      <button class="tab" role="tab" data-view="compare" id="tab-compare">Compare</button>
       <button class="tab" role="tab" data-view="stats" id="tab-stats">Stats</button>
       <button class="tab" role="tab" data-view="setup" id="tab-setup">Setup</button>
     </nav>
@@ -470,25 +511,59 @@ textarea.field{width:100%;height:90px;padding:10px;font-family:var(--f-mono);fon
     <div id="arc-groups"></div>
   </section>
 
-  <!-- PLANNER -->
-  <section class="view" id="view-planner" role="tabpanel" aria-labelledby="tab-planner" hidden>
+  <!-- CALCULATOR -->
+  <section class="view" id="view-calc" role="tabpanel" aria-labelledby="tab-calc" hidden>
     <div class="panel">
       <div>
-        <div class="eyebrow">How long until</div>
-        <h2 class="sec-title">Time to reach a point</h2>
+        <div class="eyebrow">Calculator</div>
+        <h2 class="sec-title">How long does it take?</h2>
       </div>
+      <div class="chips" id="calc-chips" aria-label="Quick picks"></div>
       <div class="controls">
-        <div class="ctrl" style="flex:1 1 220px">
-          <label class="lab" for="plan-target">Destination</label>
-          <select class="field" id="plan-target"></select>
+        <div class="ctrl">
+          <label class="lab" for="calc-from">From episode</label>
+          <input class="field num" type="number" id="calc-from" min="1" inputmode="numeric">
         </div>
-        <div class="ctrl" id="plan-ep-wrap">
-          <label class="lab" for="plan-ep">Episode</label>
-          <input class="field num" type="number" id="plan-ep" min="1" value="500">
+        <div class="ctrl">
+          <label class="lab" for="calc-to">To episode</label>
+          <input class="field num" type="number" id="calc-to" min="1" inputmode="numeric">
+        </div>
+        <div class="ctrl" style="flex:1 1 220px">
+          <label class="lab" for="calc-arc">Or pick an arc</label>
+          <select class="field" id="calc-arc"></select>
+        </div>
+        <div class="ctrl" style="flex:1 1 180px">
+          <label class="lab" for="calc-saga">Or a whole saga</label>
+          <select class="field" id="calc-saga"></select>
         </div>
       </div>
-      <div class="result" id="plan-result"></div>
-      <p class="note" id="plan-note"></p>
+      <p class="calc-what" id="calc-what"></p>
+      <div class="result" id="calc-result"></div>
+      <div>
+        <div class="eyebrow" style="margin-bottom:8px">Same stretch, other ways to watch it</div>
+        <div class="table-scroll"><table id="calc-matrix"></table></div>
+      </div>
+      <div class="controls"><button class="btn" id="calc-compare">Compare this stretch</button></div>
+    </div>
+
+    <div class="panel">
+      <div>
+        <div class="eyebrow">Calculator</div>
+        <h2 class="sec-title">How far will I get?</h2>
+      </div>
+      <div class="chips" id="far-chips" aria-label="Time presets"></div>
+      <div class="controls">
+        <div class="ctrl">
+          <label class="lab" for="far-h">Hours</label>
+          <input class="field num" type="number" id="far-h" min="0" max="5000" inputmode="numeric">
+        </div>
+        <div class="ctrl">
+          <label class="lab" for="far-m">Minutes</label>
+          <input class="field num" type="number" id="far-m" min="0" max="59" step="5" inputmode="numeric">
+        </div>
+      </div>
+      <div class="result" id="far-result"></div>
+      <p class="note" id="far-note"></p>
     </div>
 
     <div class="grid-2">
@@ -525,6 +600,68 @@ textarea.field{width:100%;height:90px;padding:10px;font-family:var(--f-mono);fon
         <p class="note" id="table-note"></p>
       </div>
       <div class="table-scroll"><table id="pace-table"></table></div>
+    </div>
+  </section>
+
+  <!-- COMPARE -->
+  <section class="view" id="view-compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
+    <div class="panel">
+      <div>
+        <div class="eyebrow">Compare</div>
+        <h2 class="sec-title" id="cmp-title">What's left</h2>
+        <p class="note" id="cmp-sub"></p>
+      </div>
+      <div class="seg" role="radiogroup" aria-label="What to compare" id="cmp-scope">
+        <input type="radio" id="cs-left" name="cs" value="left"><label for="cs-left">What's left</label>
+        <input type="radio" id="cs-done" name="cs" value="done"><label for="cs-done">What I've watched</label>
+        <input type="radio" id="cs-all" name="cs" value="all"><label for="cs-all">Whole series</label>
+        <input type="radio" id="cs-arc" name="cs" value="arc"><label for="cs-arc">This arc</label>
+        <input type="radio" id="cs-calc" name="cs" value="calc"><label for="cs-calc">Calculator stretch</label>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div>
+        <div class="eyebrow">For scale</div>
+        <h2 class="sec-title">That's about as long as…</h2>
+      </div>
+      <div class="things" id="cmp-things"></div>
+      <p class="note">Show and movie runtimes are approximate totals.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div>
+          <div class="eyebrow">Breakdown</div>
+          <h2 class="sec-title">Where the time goes</h2>
+        </div>
+        <div class="stack" id="cmp-stack" role="img" aria-label="Time split into canon story, filler, and openings and previews"></div>
+        <ul class="split" id="cmp-split"></ul>
+        <p class="note" id="cmp-split-note"></p>
+      </div>
+      <div class="panel">
+        <div>
+          <div class="eyebrow">Shortcuts</div>
+          <h2 class="sec-title">Ways to cut it down</h2>
+        </div>
+        <div class="cuts" id="cmp-cuts"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">Arcs side by side</div>
+          <h2 class="sec-title">How long each arc is</h2>
+        </div>
+        <div class="seg" role="radiogroup" aria-label="Sort arcs" id="arc-sort">
+          <input type="radio" id="as-long" name="as" value="long"><label for="as-long">Longest first</label>
+          <input type="radio" id="as-order" name="as" value="order"><label for="as-order">Story order</label>
+        </div>
+      </div>
+      <p class="note" id="ab-note"></p>
+      <div class="sagabars" id="arcbars"></div>
+      <div class="controls"><button class="btn" id="arc-all">Show all arcs</button></div>
     </div>
   </section>
 
@@ -1121,48 +1258,187 @@ function renderArcs(D) {
   $('#expand-all').textContent = openSagas.size >= D.sagas.length ? 'Close all' : 'Open all';
 }
 
-/* ---------------- Render: Planner ---------------- */
-function plannerTargets(D) {
-  const t = [];
-  const nextArc = D.arcs[D.cur.i + 1];
-  if (!D.caught) t.push(['arc-end', 'End of the current arc (ep ' + fmtN(D.cur.b) + ')', D.cur.b]);
-  if (nextArc) t.push(['next-arc', 'Start of the next arc: ' + arcLabel(nextArc, D) + ' (ep ' + fmtN(nextArc.a) + ')', nextArc.a]);
-  if (!D.caught) t.push(['saga-end', 'End of the current saga (ep ' + fmtN(D.curSaga.b) + ')', D.curSaga.b]);
-  const nextSaga = D.sagas[D.curSaga.i + 1];
-  if (nextSaga) t.push(['next-saga', 'Start of ' + sagaLabel(nextSaga, D) + ' (ep ' + fmtN(nextSaga.a) + ')', nextSaga.a]);
-  const n100 = Math.floor(D.ep / 100) * 100 + 100;
-  if (n100 <= D.L) t.push(['next-100', 'Episode ' + fmtN(n100), n100]);
-  const half = Math.ceil(D.L / 2);
-  if (half > D.ep) t.push(['half', 'Halfway (ep ' + fmtN(half) + ')', half]);
-  t.push(['catchup', 'Caught up (ep ' + fmtN(D.L) + ')', D.L]);
-  t.push(['custom', 'A specific episode…', null]);
-  return t;
-}
-let planTargetKey = 'catchup';
-function renderPlanner(D) {
-  const targets = plannerTargets(D);
-  if (!targets.some(x => x[0] === planTargetKey)) planTargetKey = 'catchup';
-  const sel = $('#plan-target');
-  sel.innerHTML = targets.map(x => '<option value="' + x[0] + '"' + (x[0] === planTargetKey ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join('');
-  const custom = planTargetKey === 'custom';
-  $('#plan-ep-wrap').hidden = !custom;
-  const pe = $('#plan-ep'); pe.max = D.L;
-  let T = custom ? clamp(Math.round(+pe.value) || 1, 1, D.L) : targets.find(x => x[0] === planTargetKey)[2];
-  let res = '', pnote = '';
-  if (T <= D.ep) {
-    res = '<div><b>Already there</b><span>you have watched past episode ' + fmtN(T) + '</span></div>';
-  } else {
-    const eps = toWatch(D.next, T), all = T - D.ep, min = eps * D.m, days = Math.ceil(eps / D.pace.v);
-    res = '<div><b class="num">' + fmtN(eps) + '</b><span>episodes' + (state.skipFiller && all !== eps ? ' (' + fmtN(all - eps) + ' filler skipped)' : '') + '</span></div>' +
-      '<div><b class="num">' + fmtDur(min) + '</b><span>of watching at ' + state.speed + '×</span></div>' +
-      '<div><b class="num">' + plural(days, 'day') + '</b><span>at ' + fmt1(D.pace.v) + ' eps/day</span></div>' +
-      '<div><b>' + dateLabel(D.t + days) + '</b><span>arrival date</span></div>';
-    pnote = 'Binge it nonstop and you would arrive in ' + fmt1(min / 60) + ' hours. ';
-    if (!state.skipFiller) { const fs = fillerIn(D.next, T); if (fs) pnote += 'Skipping the ' + fs + ' filler episodes on the way saves ' + fmtDur(fs * D.m) + '.'; }
+/* ---------------- Render: Calculator ---------------- */
+let calcKey = 'left', calcFrom = 1, calcTo = LATEST_DEFAULT;
+let farKey = 'eve', farMin = 180;
+function calcPresets(D) {
+  const p = [];
+  if (!D.caught) {
+    p.push(['left', "What's left", D.next, D.L]);
+    p.push(['arc', 'Rest of this arc', D.next, D.cur.b]);
+    p.push(['saga', 'Rest of this saga', D.next, D.curSaga.b]);
+    const n100 = Math.floor(D.ep / 100) * 100 + 100;
+    if (n100 < D.L) p.push(['n100', 'Up to ep ' + fmtN(n100), D.next, n100]);
+    const half = Math.ceil(D.L / 2);
+    if (half > D.ep) p.push(['half', 'Up to halfway', D.next, half]);
   }
-  $('#plan-result').innerHTML = res;
-  $('#plan-note').textContent = pnote;
+  if (D.ep > 0) p.push(['done', "What I've watched", 1, D.ep]);
+  p.push(['all', 'Whole series', 1, D.L]);
+  return p;
+}
+function calcRange(D) {
+  const pre = calcPresets(D).find(p => p[0] === calcKey);
+  if (pre) { calcFrom = pre[2]; calcTo = pre[3]; }
+  return [clamp(Math.round(calcFrom) || 1, 1, D.L), clamp(Math.round(calcTo) || 1, 1, D.L)];
+}
+function rangeLabel(a, b, D) {
+  const A = D.arcs.find(x => a >= x.a && a <= x.b), B = D.arcs.find(x => b >= x.a && b <= x.b);
+  if (!A || !B) return '';
+  if (A === B) return (a === A.a && b === A.b ? 'all of ' : 'inside ') + arcLabel(A, D);
+  return 'from ' + arcLabel(A, D) + ' to ' + arcLabel(B, D) + ' (' + plural(B.n - A.n + 1, 'arc') + ')';
+}
+function settingsLabel() {
+  const len = state.minsMode === 'full' ? '24' : state.minsMode === 'skip' ? '20' : fmt1(state.customMins);
+  return len + '-min episodes at ' + state.speed + '×' + (state.skipFiller ? ', filler skipped' : '');
+}
+function renderCalc(D) {
+  const presets = calcPresets(D);
+  if (!(calcKey === 'custom' || calcKey.indexOf('arc:') === 0 || calcKey.indexOf('saga:') === 0 || presets.some(p => p[0] === calcKey))) calcKey = 'all';
+  $('#calc-chips').innerHTML = presets.map(p => '<button class="chip-btn' + (p[0] === calcKey ? ' on' : '') + '" data-calc="' + p[0] + '">' + esc(p[1]) + '</button>').join('');
+  const [a, b] = calcRange(D);
+  const fi = $('#calc-from'), ti = $('#calc-to');
+  fi.max = D.L; ti.max = D.L;
+  if (document.activeElement !== fi) fi.value = a;
+  if (document.activeElement !== ti) ti.value = b;
+  $('#calc-arc').innerHTML = '<option value="">Choose an arc…</option>' + D.sagas.map(sg => '<optgroup label="' + esc(sagaLabel(sg, D)) + '">' +
+    sg.arcs.map(x => '<option value="' + x.i + '"' + (calcKey === 'arc:' + x.i ? ' selected' : '') + '>' + esc(arcLabel(x, D)) + ' (ep ' + fmtN(x.a) + '–' + fmtN(x.b) + ')</option>').join('') + '</optgroup>').join('');
+  $('#calc-saga').innerHTML = '<option value="">Choose a saga…</option>' + D.sagas.map(sg => '<option value="' + sg.i + '"' + (calcKey === 'saga:' + sg.i ? ' selected' : '') + '>' + esc(sagaLabel(sg, D)) + ' (ep ' + fmtN(sg.a) + '–' + fmtN(sg.b) + ')</option>').join('');
+  if (b < a) {
+    $('#calc-what').innerHTML = '<b>The "to" episode comes before the "from" episode.</b> Pick a later end episode.';
+    $('#calc-result').innerHTML = ''; $('#calc-matrix').innerHTML = '';
+    renderFar(D); return;
+  }
+  const N = b - a + 1, F = fillerIn(a, b), C = N - F, eps = toWatch(a, b), min = eps * D.m;
+  const days = Math.ceil(eps / D.pace.v);
+  $('#calc-what').innerHTML = '<b>Episodes ' + fmtN(a) + '–' + fmtN(b) + '</b> · ' + esc(rangeLabel(a, b, D));
+  $('#calc-result').innerHTML =
+    '<div><b class="num">' + fmtN(N) + '</b><span>episodes: ' + fmtN(C) + ' canon, ' + fmtN(F) + ' filler</span></div>' +
+    '<div><b class="num">' + fmtDur(min) + '</b><span>watch time, ' + esc(settingsLabel()) + '</span></div>' +
+    '<div><b class="num">' + plural(days, 'day') + '</b><span>at ' + fmt1(D.pace.v) + ' eps/day: done ' + dateLabel(D.t + days) + ' if you start today</span></div>' +
+    '<div><b class="num">' + (min >= 1440 ? fmt1(min / 1440) + ' days' : fmtDur(min)) + '</b><span>if you watched nonstop</span></div>';
+  const speeds = [1, 1.25, 1.5, 2];
+  const cols = [['Full episodes', N, 24], ['Full, no filler', C, 24], ['Skip intros', N, 20], ['Skip intros, no filler', C, 20]];
+  const curCol = state.minsMode === 'full' ? (state.skipFiller ? 1 : 0) : state.minsMode === 'skip' ? (state.skipFiller ? 3 : 2) : -1;
+  $('#calc-matrix').innerHTML = '<thead><tr><th>Speed</th>' + cols.map(c => '<th>' + c[0] + '</th>').join('') + '</tr></thead><tbody>' +
+    speeds.map(sp => '<tr><td class="num">' + sp + '×</td>' + cols.map((c, ci) => '<td class="num' + (ci === curCol && sp === state.speed ? ' me' : '') + '">' + fmtDur(c[1] * c[2] / sp) + '</td>').join('') + '</tr>').join('') + '</tbody>';
+  renderFar(D);
+}
+function farPresets(D) {
+  return [['h1', '1 hour', 60], ['eve', 'An evening (3 h)', 180], ['day', 'A day off (8 h)', 480], ['wknd', 'A weekend (16 h)', 960],
+    ['week', 'A week at your pace', Math.round(D.pace.v * 7 * D.m)], ['month', 'A month at your pace', Math.round(D.pace.v * 30 * D.m)]];
+}
+function renderFar(D) {
+  const pre = farPresets(D);
+  const hit = pre.find(p => p[0] === farKey);
+  if (hit) farMin = hit[2];
+  $('#far-chips').innerHTML = pre.map(p => '<button class="chip-btn' + (p[0] === farKey ? ' on' : '') + '" data-far="' + p[0] + '">' + esc(p[1]) + '</button>').join('');
+  const hI = $('#far-h'), mI = $('#far-m');
+  if (document.activeElement !== hI) hI.value = Math.floor(farMin / 60);
+  if (document.activeElement !== mI) mI.value = Math.round(farMin % 60);
+  if (D.caught) { $('#far-result').innerHTML = '<div><b>Caught up</b><span>nothing left to watch yet</span></div>'; $('#far-note').textContent = ''; return; }
+  const can = Math.floor(farMin / D.m + 1e-9);
+  let e = D.ep, cnt = 0, skipped = 0;
+  while (cnt < can && e < D.L) { e++; if (state.skipFiller && fillerIn(e, e)) { skipped++; continue; } cnt++; }
+  const arc = D.arcs.find(x => e >= x.a && e <= x.b) || D.cur;
+  const left = toWatch(e + 1, D.L);
+  $('#far-result').innerHTML =
+    '<div><b class="num">' + fmtN(cnt) + '</b><span>episodes' + (skipped ? ', with ' + plural(skipped, 'filler ep') + ' skipped' : '') + '</span></div>' +
+    '<div><b class="num">Ep ' + fmtN(e) + '</b><span>' + (cnt ? 'where you would end up, in ' + esc(arcLabel(arc, D)) : 'not enough time for one episode') + '</span></div>' +
+    '<div><b class="num">' + pctText(e / D.L * 100) + '%</b><span>of the anime done, up from ' + pctText(D.pct) + '%</span></div>' +
+    '<div><b class="num">' + fmtDur(left * D.m) + '</b><span>still to go after that</span></div>';
+  const spare = farMin - cnt * D.m;
+  $('#far-note').textContent = e >= D.L ? 'That is enough to catch up completely.' : (spare >= 1 ? fmtDur(spare) + ' left over, not enough for another full episode.' : '');
+}
 
+/* ---------------- Render: Compare ---------------- */
+let cmpScope = 'left', arcSort = 'long', arcShowAll = false;
+const THINGS = [
+  ['On screen', [
+    ['two-hour movies', 120, 'n', 'a typical feature film'],
+    ['all 8 Harry Potter films', 1179, 'x', 'about 19 h 40 m in a row'],
+    ['the Lord of the Rings trilogy', 558, 'x', 'about 9 h 20 m, theatrical cuts'],
+    ['all of Breaking Bad', 2900, 'x', '62 episodes, about 48 h'],
+    ['all of Game of Thrones', 4210, 'x', '73 episodes, about 70 h'],
+    ['all of Friends', 5190, 'x', '236 episodes, about 86 h'],
+    ['all of Naruto and Shippuden', 16560, 'x', '720 episodes, about 276 h']]],
+  ['Everyday life', [
+    ['nights of 8-hour sleep', 480, 'n', ''],
+    ['40-hour work weeks', 2400, 'n', ''],
+    ['full days around the clock', 1440, 'n', ''],
+    ['songs, at 3½ minutes each', 3.5, 'n', '']]],
+  ['Out in the world', [
+    ['flights from New York to Tokyo', 840, 'n', 'about 14 h each'],
+    ["marathons at an average runner's pace", 270, 'n', 'about 4 h 30 m each'],
+    ['km walked at a steady 5 km/h', 12, 'n', 'km'],
+    ['heartbeats, at 70 a minute', 1 / 70, 'n', '']]]
+];
+function thingValue(min, ref, type) {
+  const r = min / ref;
+  if (type === 'x') return r >= 10 ? fmtN(r) + '×' : r >= 1 ? fmt1(r) + '×' : Math.max(1, Math.round(r * 100)) + '%';
+  return r >= 100 ? fmtN(r) : fmt1(r);
+}
+function cmpRange(D) {
+  if (cmpScope === 'done') return D.ep > 0 ? [1, D.ep, "What you've watched"] : null;
+  if (cmpScope === 'all') return [1, D.L, 'The whole series'];
+  if (cmpScope === 'arc') return [D.cur.a, D.cur.b, 'This arc (' + arcLabel(D.cur, D) + ')'];
+  if (cmpScope === 'calc') { const [a, b] = calcRange(D); return b >= a ? [a, b, 'Episodes ' + fmtN(a) + '–' + fmtN(b)] : null; }
+  return D.caught ? null : [D.next, D.L, "What's left"];
+}
+function renderCompare(D) {
+  $$('#cmp-scope input').forEach(i => { i.checked = i.value === cmpScope; });
+  $$('#arc-sort input').forEach(i => { i.checked = i.value === arcSort; });
+  const r = cmpRange(D);
+  if (!r) {
+    $('#cmp-title').textContent = cmpScope === 'done' ? 'Nothing watched yet' : cmpScope === 'calc' ? 'The calculator stretch needs fixing' : 'Nothing left: you are caught up';
+    $('#cmp-sub').textContent = 'Pick another option below.';
+    ['#cmp-things', '#cmp-stack', '#cmp-split', '#cmp-cuts'].forEach(q => { $(q).innerHTML = ''; });
+    $('#cmp-split-note').textContent = '';
+  } else {
+    const [a, b, label] = r;
+    const N = b - a + 1, F = fillerIn(a, b), C = N - F;
+    const eps = cmpScope === 'done' ? N : toWatch(a, b);
+    const min = eps * D.m;
+    $('#cmp-title').textContent = label + ': ' + fmtDur(min);
+    $('#cmp-sub').textContent = plural(eps, 'episode') + ' (ep ' + fmtN(a) + '–' + fmtN(b) + '), counted as ' + settingsLabel() + '.';
+    $('#cmp-things').innerHTML = THINGS.map(g => '<div><div class="eyebrow">' + esc(g[0]) + '</div><div class="thing-grid">' + g[1].map(t => {
+      const sub = t[3] === 'km' ? 'about ' + fmtN(min / 12 * 0.621371) + ' miles' : t[3];
+      return '<div class="thing"><b class="num">' + thingValue(min, t[1], t[2]) + '</b><span>' + esc(t[0]) + '</span>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>';
+    }).join('') + '</div></div>').join('');
+    const base = state.minsMode === 'full' ? 24 : state.minsMode === 'skip' ? 20 : clamp(+state.customMins || 22, 1, 60);
+    const intro = state.minsMode === 'full' ? 4 : 0, content = base - intro, sp = state.speed;
+    const parts = [['Canon story', C * content / sp, 'canon'], ['Filler', F * content / sp, 'filler'], ['Openings, endings and previews', N * intro / sp, 'intro']].filter(p => p[1] > 0);
+    const tot = parts.reduce((x, p) => x + p[1], 0) || 1;
+    $('#cmp-stack').innerHTML = parts.map(p => '<i class="s-' + p[2] + '" style="flex:' + p[1].toFixed(2) + ' 1 0" data-tip="' + esc('<b>' + p[0] + '</b><br>' + fmtDur(p[1]) + ' · ' + Math.round(p[1] / tot * 100) + '%') + '"></i>').join('');
+    $('#cmp-split').innerHTML = parts.map(p => '<li><i class="s-' + p[2] + '"></i><span>' + esc(p[0]) + '</span><b>' + fmtDur(p[1]) + '<small>' + Math.round(p[1] / tot * 100) + '%</small></b></li>').join('');
+    let note = intro ? 'Each 24-minute episode has about 4 minutes of opening, ending and next-episode preview.' : 'Your episode length already leaves out openings and previews.';
+    if (state.skipFiller && F) note += ' Filler is shown here even though your estimates skip it.';
+    $('#cmp-split-note').textContent = note;
+    const full = N * 24;
+    const rows = [['Everything at normal speed', full], ['Skip openings and previews', N * 20], ['Skip filler', C * 24], ['Skip both', C * 20],
+      ['Skip both at 1.5×', C * 20 / 1.5], ['Skip both at 2×', C * 20 / 2], ['Your settings', min, true]];
+    $('#cmp-cuts').innerHTML = rows.map(rw => '<div class="cut' + (rw[2] ? ' me' : '') + '"><span>' + esc(rw[0]) + '</span><span class="v">' + fmtDur(rw[1]) +
+      (rw[1] < full - 0.5 ? '<span class="sv">saves ' + fmtDur(full - rw[1]) + '</span>' : '') + '</span><div class="t"><i style="width:' + (full ? rw[1] / full * 100 : 0) + '%"></i></div></div>').join('');
+  }
+  const maxLen = Math.max(...D.arcs.map(x => x.b - x.a + 1));
+  const byLen = D.arcs.slice().sort((x, y) => (y.b - y.a) - (x.b - x.a) || x.i - y.i);
+  const list = arcSort === 'long' ? byLen : D.arcs;
+  const shown = arcShowAll ? list : list.slice(0, 12);
+  const story = D.arcs.filter(x => x.kind !== 'f');
+  const avg = story.reduce((x, y) => x + y.b - y.a + 1, 0) / story.length;
+  $('#ab-note').textContent = 'A typical story arc runs about ' + Math.round(avg) + ' episodes (' + fmtDur(avg * D.m) + '). Your current arc is number ' + (byLen.indexOf(D.cur) + 1) + ' of ' + D.arcs.length + ' by length.';
+  $('#arcbars').innerHTML = shown.map(x => {
+    const len = x.b - x.a + 1, w = clamp(D.ep - x.a + 1, 0, len);
+    const rev = isRevealed(x, D);
+    const t = state.skipFiller && x.kind === 'f' ? 'skipped' : fmtDur(toWatch(x.a, x.b) * D.m);
+    return '<div class="sb ab' + (x === D.cur && !D.caught ? ' cur' : '') + '" data-tip="' + esc(arcTip(x, D)) + '"><div class="n' + (rev ? '' : ' hid') + '">' + esc(rev ? x.name : 'Arc ' + x.n) + '</div>' +
+      '<div class="t' + (x.kind === 'f' ? ' f' : '') + '" style="width:' + (len / maxLen * 100) + '%"><i style="width:' + (w / len * 100) + '%"></i></div>' +
+      '<div class="v">' + fmtN(len) + ' eps · ' + t + '</div></div>';
+  }).join('');
+  $('#arc-all').textContent = arcShowAll ? 'Show fewer' : 'Show all ' + D.arcs.length + ' arcs';
+}
+
+/* ---------------- Render: Planner (deadline, budget, pace table) ---------------- */
+function renderPlanner(D) {
   // Deadline
   const dIn = $('#plan-date');
   if (!dIn.value) dIn.value = numToStr(D.t + 90);
@@ -1396,18 +1672,21 @@ function syncControls() {
 }
 
 /* ---------------- Render all + views ---------------- */
-const VIEWS = ['voyage', 'arcs', 'planner', 'stats', 'setup'];
+const VIEWS = ['voyage', 'arcs', 'calc', 'compare', 'stats', 'setup'];
 let view = 'voyage';
 function renderAll() {
   const D = compute();
   renderVoyage(D);
   renderArcs(D);
   renderPlanner(D);
+  renderCalc(D);
+  renderCompare(D);
   if (view === 'stats') renderStats(D);
   renderSetup(D);
   syncControls();
 }
 function showView(v, scroll) {
+  if (v === 'planner') v = 'calc';
   if (!VIEWS.includes(v)) v = 'voyage';
   view = v;
   VIEWS.forEach(n => { $('#view-' + n).hidden = n !== v; $('#tab-' + n).setAttribute('aria-selected', String(n === v)); });
@@ -1468,10 +1747,30 @@ $('#expand-all').addEventListener('click', () => {
   if (openSagas.size >= D.sagas.length) openSagas.clear(); else D.sagas.forEach(s => openSagas.add(s.i));
   renderArcs(D);
 });
-$('#plan-target').addEventListener('change', e => { planTargetKey = e.target.value; renderPlanner(compute()); });
-$('#plan-ep').addEventListener('input', () => renderPlanner(compute()));
 $('#plan-date').addEventListener('change', () => renderPlanner(compute()));
 $('#plan-hours').addEventListener('input', () => renderPlanner(compute()));
+$('#calc-chips').addEventListener('click', e => { const b = e.target.closest('[data-calc]'); if (!b) return; calcKey = b.dataset.calc; renderCalc(compute()); });
+['#calc-from', '#calc-to'].forEach(q => $(q).addEventListener('input', () => {
+  calcKey = 'custom'; calcFrom = +$('#calc-from').value || 1; calcTo = +$('#calc-to').value || 1; renderCalc(compute());
+}));
+$('#calc-arc').addEventListener('change', e => {
+  if (e.target.value === '') return;
+  const D = compute(), x = D.arcs[+e.target.value]; if (!x) return;
+  calcKey = 'arc:' + x.i; calcFrom = x.a; calcTo = x.b; renderCalc(D);
+});
+$('#calc-saga').addEventListener('change', e => {
+  if (e.target.value === '') return;
+  const D = compute(), sg = D.sagas.find(y => y.i === +e.target.value); if (!sg) return;
+  calcKey = 'saga:' + sg.i; calcFrom = sg.a; calcTo = sg.b; renderCalc(D);
+});
+$('#calc-compare').addEventListener('click', () => { cmpScope = 'calc'; renderCompare(compute()); location.hash = 'compare'; });
+$('#far-chips').addEventListener('click', e => { const b = e.target.closest('[data-far]'); if (!b) return; farKey = b.dataset.far; renderFar(compute()); });
+['#far-h', '#far-m'].forEach(q => $(q).addEventListener('input', () => {
+  farKey = 'custom'; farMin = Math.max(0, (+$('#far-h').value || 0) * 60 + (+$('#far-m').value || 0)); renderFar(compute());
+}));
+$('#cmp-scope').addEventListener('change', e => { if (e.target.name === 'cs') { cmpScope = e.target.value; renderCompare(compute()); } });
+$('#arc-sort').addEventListener('change', e => { if (e.target.name === 'as') { arcSort = e.target.value; renderCompare(compute()); } });
+$('#arc-all').addEventListener('click', () => { arcShowAll = !arcShowAll; renderCompare(compute()); });
 
 $$('.tab').forEach(b => b.addEventListener('click', () => {
   const v = b.dataset.view;
