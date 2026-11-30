@@ -1,0 +1,1565 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="One Piece Tracker">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="application-name" content="One Piece Tracker">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E2335" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="manifest" href="/manifest.webmanifest">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{background:var(--bg,#E8EFF3)}body{margin:0;font-size:14px;font-family:system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>One Piece Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Lilita+One&display=swap">
+<style>
+/* Layout: a ship's log. Sticky header with five tabs; each tab is one column of sections:
+   a night-sea hero with the episode input and big progress bar, an instrument grid of stat tiles,
+   and a full-width sea-route strip with one segment per arc. */
+:root{
+  --bg:#E8EFF3; --surface:#FFFFFF; --surface-2:#F2F6F9; --line:#D3DEE6;
+  --ink:#0C2132; --ink-2:#4B6072; --ink-3:#66798A;
+  --gold:#B87800; --gold-text:#8A5A00; --gold-soft:#FBEFD2;
+  --btn:#F2B33D; --btn-ink:#1B1300;
+  --red:#C8392B; --sea:#0B7482; --sea-soft:#DDF0F2;
+  --track:#DCE6ED; --stripe:rgba(12,33,50,.22);
+  --heat-1:#EFCB78; --heat-2:#DDA43A; --heat-3:#B87800; --heat-4:#7A4F00;
+  --hero-bg:#0F2A40; --hero-ink:#F3F8FB; --hero-ink-2:#A9BFD0; --hero-line:rgba(255,255,255,.14);
+  --hero-track:rgba(255,255,255,.13); --hero-gold:#F2B33D;
+  --shadow:0 1px 2px rgba(12,33,50,.06), 0 8px 24px rgba(12,33,50,.07);
+  --f-display:'Lilita One','Arial Rounded MT Bold','Trebuchet MS',system-ui,sans-serif;
+  --f-body:'Figtree',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#081826; --surface:#0E2335; --surface-2:#132C42; --line:#21415B;
+    --ink:#E9F1F7; --ink-2:#A6BACB; --ink-3:#8299AB;
+    --gold:#F2B33D; --gold-text:#F5C462; --gold-soft:#2E2715;
+    --btn:#F2B33D; --btn-ink:#1B1300;
+    --red:#F06A57; --sea:#52C6D2; --sea-soft:#123A45;
+    --track:#1A3650; --stripe:rgba(233,241,247,.22);
+    --heat-1:#5A4820; --heat-2:#8E6B25; --heat-3:#C99532; --heat-4:#F5C462;
+    --hero-bg:#102D46; --hero-ink:#F3F8FB; --hero-ink-2:#A9BFD0; --hero-line:rgba(255,255,255,.12);
+    --hero-track:rgba(255,255,255,.12); --hero-gold:#F2B33D;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 28px rgba(0,0,0,.28);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#081826; --surface:#0E2335; --surface-2:#132C42; --line:#21415B;
+  --ink:#E9F1F7; --ink-2:#A6BACB; --ink-3:#8299AB;
+  --gold:#F2B33D; --gold-text:#F5C462; --gold-soft:#2E2715;
+  --btn:#F2B33D; --btn-ink:#1B1300;
+  --red:#F06A57; --sea:#52C6D2; --sea-soft:#123A45;
+  --track:#1A3650; --stripe:rgba(233,241,247,.22);
+  --heat-1:#5A4820; --heat-2:#8E6B25; --heat-3:#C99532; --heat-4:#F5C462;
+  --hero-bg:#102D46; --hero-ink:#F3F8FB; --hero-ink-2:#A9BFD0; --hero-line:rgba(255,255,255,.12);
+  --hero-track:rgba(255,255,255,.12); --hero-gold:#F2B33D;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 28px rgba(0,0,0,.28);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+h1,h2,h3{text-wrap:balance;margin:0}
+
+/* Header */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-in{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px 0}
+.brand-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{flex:none}
+.brand-name{font-family:var(--f-display);font-size:22px;letter-spacing:.01em;line-height:1}
+.brand-sub{font-size:12px;color:var(--ink-3);line-height:1.2}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--ink-3)}
+.sync[data-s="cloud"] i{background:var(--sea)}
+.sync[data-s="saving"] i,.sync[data-s="connecting"] i{background:var(--gold)}
+.sync[data-s="error"] i{background:var(--red)}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin-top:8px;max-width:560px}
+.tab{appearance:none;background:none;border:0;border-bottom:3px solid transparent;padding:8px 4px 9px;font-weight:700;font-size:14px;color:var(--ink-3);text-align:center;border-radius:0}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--gold)}
+
+/* Page */
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 56px}
+.view{display:flex;flex-direction:column;gap:18px}
+.eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
+.sec-title{font-family:var(--f-display);font-size:22px;font-weight:400;letter-spacing:.01em}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.muted{color:var(--ink-2)}
+.small{font-size:13px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);min-width:0}
+.panel > * + *{margin-top:14px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;align-items:start}
+
+/* Hero */
+.hero{background:var(--hero-bg);color:var(--hero-ink);border-radius:20px;padding:22px 22px 20px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:46px;opacity:.09;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='16' viewBox='0 0 80 16'%3E%3Cpath d='M0 8 Q10 0 20 8 T40 8 T60 8 T80 8' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") repeat-x 0 0/80px 16px,
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='16' viewBox='0 0 80 16'%3E%3Cpath d='M0 8 Q10 0 20 8 T40 8 T60 8 T80 8' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") repeat-x 40px 22px/80px 16px}
+.hero > *{position:relative;z-index:1}
+.hero .eyebrow{color:var(--hero-ink-2)}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap}
+.ep-block{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ep-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.step{width:44px;height:44px;border-radius:12px;border:1px solid var(--hero-line);background:rgba(255,255,255,.06);color:var(--hero-ink);font-size:24px;line-height:1;display:grid;place-items:center}
+.step:hover{background:rgba(255,255,255,.12)}
+#ep-input{width:4.6ch;font-family:var(--f-display);font-size:44px;line-height:1;padding:4px 8px;border-radius:12px;border:2px solid var(--hero-line);background:rgba(0,0,0,.18);color:var(--hero-ink);text-align:center;-moz-appearance:textfield}
+#ep-input::-webkit-outer-spin-button,#ep-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#ep-input:focus{border-color:var(--hero-gold);outline:none}
+.of{color:var(--hero-ink-2);font-size:15px}
+.of b{color:var(--hero-ink);font-weight:700}
+.quick{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--hero-ink-2)}
+.quick button{border:0;background:var(--btn);color:var(--btn-ink);font-weight:800;border-radius:999px;padding:5px 12px;font-size:13px}
+.quick button:hover{filter:brightness(1.06)}
+.quick button:active{transform:translateY(1px)}
+.onboard{margin:0;font-size:13.5px;color:var(--hero-gold);font-weight:600;max-width:46ch}
+.pct-block{text-align:right;margin-left:auto}
+.pct{font-family:var(--f-display);font-size:clamp(56px,13vw,96px);line-height:.9;letter-spacing:-.01em;color:var(--hero-gold)}
+.pct span{font-size:.45em;margin-left:2px}
+.pct-sub{font-size:13px;color:var(--hero-ink-2);margin-top:6px}
+.bigbar-wrap{margin-top:26px;position:relative}
+.bigbar{height:20px;border-radius:999px;background:var(--hero-track);position:relative;overflow:visible}
+.bigbar-fill{position:absolute;inset:0 auto 0 0;border-radius:999px;background:var(--hero-gold);min-width:0;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.bigbar .tick{position:absolute;top:3px;bottom:3px;width:2px;background:var(--hero-bg);opacity:.55;border-radius:1px}
+.ship{position:absolute;top:-30px;width:30px;height:28px;transform:translateX(-50%);color:var(--hero-ink);transition:left .5s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.bar-scale{display:flex;justify-content:space-between;font-size:11.5px;color:var(--hero-ink-2);margin-top:6px;font-family:var(--f-mono)}
+.hero-facts{list-style:none;margin:18px 0 0;padding:14px 0 0;border-top:1px solid var(--hero-line);display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 18px}
+.hero-facts li{display:flex;flex-direction:column;gap:1px;min-width:0}
+.hero-facts b{font-size:17px;font-weight:800;color:var(--hero-ink)}
+.hero-facts span{font-size:12.5px;color:var(--hero-ink-2)}
+
+/* Now cards */
+.now h3{font-family:var(--f-display);font-weight:400;font-size:28px;line-height:1.05;letter-spacing:.01em}
+.now .sub{font-size:13.5px;color:var(--ink-2);margin-top:2px}
+.bar{height:12px;border-radius:999px;background:var(--track);position:relative;overflow:hidden}
+.bar > i{position:absolute;inset:0 auto 0 0;background:var(--gold);border-radius:999px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.bar.thin{height:8px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fact b{display:block;font-size:17px;font-weight:800}
+.fact span{font-size:12.5px;color:var(--ink-2)}
+.nextup{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-2);padding-top:12px;border-top:1px dashed var(--line)}
+
+/* Tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.tile .eyebrow{font-size:10.5px}
+.tile .val{font-family:var(--f-display);font-size:27px;line-height:1.1;margin-top:6px;letter-spacing:.01em;overflow-wrap:anywhere}
+.tile .val small{font-family:var(--f-body);font-size:13px;font-weight:700;color:var(--ink-2);margin-left:3px}
+.tile .sub{font-size:12.5px;color:var(--ink-2);margin-top:3px}
+
+/* Route */
+.route-wrap{padding-top:34px;position:relative}
+.route{display:flex;gap:3px;height:30px}
+.r-saga{display:flex;min-width:0;border-radius:6px;overflow:visible}
+.r-arc{position:relative;min-width:0;background:var(--track);border-left:1px solid var(--surface);cursor:pointer}
+.r-saga .r-arc:first-child{border-left:0;border-radius:6px 0 0 6px}
+.r-saga .r-arc:last-child{border-radius:0 6px 6px 0}
+.r-saga .r-arc:only-child{border-radius:6px}
+.r-arc > i{position:absolute;inset:0 auto 0 0;background:var(--gold);border-radius:inherit}
+.r-arc.k-f,.r-arc.k-f > i{background-image:repeating-linear-gradient(45deg,var(--stripe) 0 2px,transparent 2px 6px)}
+.r-arc:hover{filter:brightness(1.12)}
+.r-arc .ship{top:-32px;color:var(--ink)}
+.r-arc .pin{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);transform:translateX(-1px);border-radius:1px;pointer-events:none}
+.route-labels{display:flex;gap:3px;margin-top:6px}
+.route-labels span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:clip;font-size:10.5px;color:var(--ink-3);font-family:var(--f-mono);text-align:center}
+.route-labels span.cur{color:var(--ink);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink-2)}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:6px;background:var(--track)}
+.legend i.w{background:var(--gold)}
+.legend i.f{background-image:repeating-linear-gradient(45deg,var(--stripe) 0 2px,transparent 2px 6px)}
+
+/* Controls */
+.controls{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-end}
+.ctrl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ctrl > .lab{font-size:12.5px;font-weight:700;color:var(--ink-2)}
+.seg{position:relative;display:inline-flex;flex-wrap:wrap;gap:3px;background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:3px}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.seg label{padding:6px 11px;border-radius:8px;cursor:pointer;font-weight:700;font-size:13px;color:var(--ink-2);white-space:nowrap}
+.seg label:hover{color:var(--ink)}
+.seg input:checked + label{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.seg input:focus-visible + label{outline:2px solid var(--sea);outline-offset:1px}
+.field{height:38px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);padding:0 10px;min-width:0}
+.field:focus{outline:2px solid var(--sea);outline-offset:0;border-color:transparent}
+input.field[type="number"]{width:90px}
+select.field{padding-right:28px}
+.switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:600;font-size:14px}
+.switch input{appearance:none;-webkit-appearance:none;width:42px;height:24px;border-radius:12px;background:var(--track);position:relative;flex:none;border:1px solid var(--line);margin:0;cursor:pointer;transition:background .15s}
+.switch input::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .15s}
+.switch input:checked{background:var(--sea);border-color:var(--sea)}
+.switch input:checked::after{transform:translateX(18px)}
+.btn{border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:8px 14px;font-weight:700;font-size:14px}
+.btn:hover{border-color:var(--ink-3)}
+.btn.primary{background:var(--btn);color:var(--btn-ink);border-color:transparent}
+.btn.danger{color:var(--red)}
+.btn.danger.armed{background:var(--red);color:#fff;border-color:transparent}
+
+/* What-if chips */
+.whatif{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.whatif div{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.whatif div.on{border-color:var(--gold);background:var(--gold-soft)}
+.whatif b{display:block;font-size:15px}
+.whatif span{font-size:12.5px;color:var(--ink-2)}
+
+/* Arcs */
+.arcs-summary{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+details.saga{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+details.saga + details.saga{margin-top:12px}
+details.saga > summary{list-style:none;cursor:pointer;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+details.saga > summary::-webkit-details-marker{display:none}
+.saga-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.saga-head h3{font-family:var(--f-display);font-weight:400;font-size:21px;letter-spacing:.01em;line-height:1.1}
+.saga-head .right{text-align:right;font-size:13px;color:var(--ink-2);flex:none}
+.saga-head .right b{display:block;color:var(--ink);font-size:15px}
+.chev{display:inline-block;transition:transform .2s;color:var(--ink-3);margin-right:6px}
+details[open] .chev{transform:rotate(90deg)}
+.arc-list{border-top:1px solid var(--line)}
+.arc-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 18px;border-top:1px solid var(--line)}
+.arc-row:first-child{border-top:0}
+.arc-row.is-current{background:var(--gold-soft)}
+.arc-num{font-family:var(--f-mono);font-size:12px;color:var(--ink-3);text-align:right}
+.arc-name{font-weight:800;font-size:15.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.arc-name .hid{color:var(--ink-3);font-weight:700;font-style:italic}
+.arc-meta{font-size:12.5px;color:var(--ink-2);margin:2px 0 6px}
+.arc-side{text-align:right;font-size:12.5px;color:var(--ink-2);min-width:96px}
+.arc-side b{display:block;font-size:14px;color:var(--ink)}
+.chip{font-family:var(--f-body);display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);background:var(--surface-2)}
+.chip.filler{background-image:repeating-linear-gradient(45deg,var(--stripe) 0 2px,transparent 2px 6px)}
+.chip.done{color:var(--sea);border-color:var(--sea);background:var(--sea-soft)}
+.chip.now{color:var(--btn-ink);background:var(--btn);border-color:transparent}
+.reveal{border:0;background:none;color:var(--sea);font-weight:700;font-size:12.5px;padding:0;text-decoration:underline;text-underline-offset:2px}
+
+/* Planner */
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.result > div{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.result b{display:block;font-family:var(--f-display);font-weight:400;font-size:24px;line-height:1.15;letter-spacing:.01em;overflow-wrap:anywhere}
+.result span{font-size:12.5px;color:var(--ink-2)}
+.note{font-size:13px;color:var(--ink-2);margin:0}
+input[type="range"]{width:100%;accent-color:var(--gold)}
+.table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 12px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}
+th{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);border-top:0;background:var(--surface-2)}
+th:first-child,td:first-child{text-align:left}
+tr.on td{background:var(--gold-soft);font-weight:700}
+
+/* Stats */
+.chart{width:100%;min-height:60px}
+.chart svg{display:block;overflow:visible}
+.chart text{fill:var(--ink-3);font-family:var(--f-mono);font-size:10.5px}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .axis{stroke:var(--ink-3);stroke-width:1}
+.chart .line{fill:none;stroke:var(--gold);stroke-width:2.25;stroke-linejoin:round;stroke-linecap:round}
+.chart .area{fill:var(--gold);opacity:.14}
+.chart .proj{fill:none;stroke:var(--ink-2);stroke-width:2;stroke-dasharray:5 5}
+.chart .dot{fill:var(--gold);stroke:var(--surface);stroke-width:2}
+.chart .goal{fill:var(--ink);stroke:var(--surface);stroke-width:2}
+.chart .xhair{stroke:var(--ink-3);stroke-width:1}
+.chart .lbl{fill:var(--ink-2);font-family:var(--f-body);font-size:12px;font-weight:700}
+.chart .cell{rx:3px}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--ink-2);font-size:14px}
+.empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+.heat-legend{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--ink-2)}
+.heat-legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.sagabars{display:flex;flex-direction:column;gap:9px}
+.sb{display:grid;grid-template-columns:minmax(92px,150px) minmax(0,1fr) 78px;gap:10px;align-items:center;font-size:13px}
+.sb .n{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb .n.hid{color:var(--ink-3);font-style:italic}
+.sb .t{height:12px;background:var(--track);border-radius:4px;position:relative;overflow:hidden}
+.sb .t i{position:absolute;inset:0 auto 0 0;background:var(--gold);border-radius:4px}
+.sb .v{text-align:right;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.ms{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.ms li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.ms li:first-child{border-top:0}
+.ms .mk{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
+.ms li.got .mk{background:var(--sea);border-color:var(--sea);color:var(--surface)}
+.ms .nm{font-weight:700}
+.ms .sd{font-size:12.5px;color:var(--ink-2)}
+.ms .rt{text-align:right;font-size:12.5px;color:var(--ink-2)}
+.ms .rt b{display:block;color:var(--ink);font-size:14px}
+
+/* Setup */
+.setting{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.setting:first-of-type{border-top:0;padding-top:0}
+.setting .t{font-weight:700}
+.setting .d{font-size:13px;color:var(--ink-2);grid-column:1 / -1}
+.setting .c{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+textarea.field{width:100%;height:90px;padding:10px;font-family:var(--f-mono);font-size:12px;resize:vertical}
+.foot{font-size:12px;color:var(--ink-3);text-align:center;margin-top:8px}
+
+/* Tooltip */
+.tip{position:fixed;z-index:50;max-width:260px;background:var(--ink);color:var(--surface);border-radius:10px;padding:9px 12px;font-size:12.5px;line-height:1.4;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.tip b{font-size:13.5px}
+.tip .dim{opacity:.75}
+
+@media (max-width:560px){
+  .hero{padding:18px 16px 16px;border-radius:18px}
+  .pct-block{text-align:left;margin-left:0}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .arc-row{grid-template-columns:26px minmax(0,1fr);padding:12px 14px}
+  .arc-side{grid-column:2;text-align:left;display:flex;gap:10px;align-items:baseline;min-width:0}
+  .arc-side b{display:inline}
+  details.saga > summary{padding:14px}
+  .sb{grid-template-columns:96px minmax(0,1fr) 70px}
+  .tab{font-size:13px}
+}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand-row">
+      <div class="brand">
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+          <circle cx="17" cy="17" r="16" fill="var(--hero-bg)"/>
+          <ellipse cx="17" cy="21.5" rx="13.5" ry="4.6" fill="#E9B949" stroke="#8C6212" stroke-width="1"/>
+          <ellipse cx="17" cy="21.5" rx="9.5" ry="2.9" fill="none" stroke="#8C6212" stroke-width=".6" opacity=".55"/>
+          <path d="M10 20.5 C10 12 12.8 8 17 8 C21.2 8 24 12 24 20.5 Q17 23.2 10 20.5 Z" fill="#F2C75A" stroke="#8C6212" stroke-width="1"/>
+          <path d="M10.3 16 Q17 18.2 23.7 16 L23.95 19.6 Q17 22 10.05 19.6 Z" fill="#D23B2C"/>
+          
+          
+          
+        </svg>
+        <div>
+          <div class="brand-name">One Piece Tracker</div>
+          
+        </div>
+      </div>
+      <span class="sync" id="sync" data-s="local"><i></i><span id="sync-text">Saved on this device</span></span>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" data-view="voyage" id="tab-voyage">Voyage</button>
+      <button class="tab" role="tab" data-view="arcs" id="tab-arcs">Arcs</button>
+      <button class="tab" role="tab" data-view="planner" id="tab-planner">Planner</button>
+      <button class="tab" role="tab" data-view="stats" id="tab-stats">Stats</button>
+      <button class="tab" role="tab" data-view="setup" id="tab-setup">Setup</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- VOYAGE -->
+  <section class="view" id="view-voyage" role="tabpanel" aria-labelledby="tab-voyage">
+    <div class="hero">
+      <div class="hero-top">
+        <div class="ep-block">
+          <label for="ep-input" class="eyebrow">I've finished episode</label>
+          <div class="ep-row">
+            <button class="step" id="ep-minus" aria-label="One episode back">−</button>
+            <input id="ep-input" type="number" inputmode="numeric" min="0" max="1180" value="0" aria-describedby="ep-of">
+            <button class="step" id="ep-plus" aria-label="One more episode">+</button>
+            <span class="of" id="ep-of">of <b id="ep-latest" class="num">1,180</b> aired</span>
+          </div>
+          <div class="quick" id="quick"><span>Just watched</span>
+            <button data-add="1">+1</button><button data-add="2">+2</button><button data-add="3">+3</button><button data-add="5">+5</button>
+          </div>
+          <p class="onboard" id="onboard">Type the episode you're on and press Enter. It saves automatically.</p>
+        </div>
+        <div class="pct-block">
+          <div class="pct num" id="pct">0<span>%</span></div>
+          <div class="pct-sub" id="pct-sub">of the anime so far</div>
+        </div>
+      </div>
+      <div class="bigbar-wrap">
+        <div class="bigbar" id="bigbar" role="progressbar" aria-label="Series progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="bigbar-fill" id="bigbar-fill" style="width:0%"></div>
+          <span class="tick" style="left:25%"></span><span class="tick" style="left:50%"></span><span class="tick" style="left:75%"></span>
+          <svg class="ship" id="bigship" viewBox="0 0 30 28" aria-hidden="true" style="left:0%">
+            <path d="M15 2 V19" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M15.8 3.5 L25 17 H15.8 Z" fill="currentColor"/>
+            <path d="M14.2 6 L7 17 H14.2 Z" fill="currentColor" opacity=".7"/>
+            <path d="M3 19.5 H27 L23.5 25.5 H6.5 Z" fill="var(--hero-gold)"/>
+          </svg>
+        </div>
+        <div class="bar-scale"><span>Ep 1</span><span>25%</span><span>50%</span><span>75%</span><span id="scale-end">Ep 1,180</span></div>
+      </div>
+      <ul class="hero-facts" id="hero-facts"></ul>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel now" id="now-arc"></div>
+      <div class="panel now" id="now-saga"></div>
+    </div>
+
+    <div class="tiles" id="voyage-tiles"></div>
+
+    <div class="panel">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">The route</div>
+          <h2 class="sec-title">Every arc, start to latest</h2>
+        </div>
+        <div class="legend"><span><i class="w"></i>Watched</span><span><i></i>To go</span><span><i class="f"></i>Filler</span></div>
+      </div>
+      <div class="route-wrap">
+        <div class="route" id="route"></div>
+        <div class="route-labels" id="route-labels"></div>
+      </div>
+      <p class="note" id="route-note">Hover or tap a segment for details. Numbers under the route are sagas.</p>
+    </div>
+
+    <div class="panel">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">At this rate</div>
+          <h2 class="sec-title" id="rate-title">When you'll be caught up</h2>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="ctrl">
+          <span class="lab">Pace to use</span>
+          <div class="seg" role="radiogroup" aria-label="Pace to use">
+            <input type="radio" id="pm-auto" name="pm" value="auto" data-bind="paceMode"><label for="pm-auto">Auto</label>
+            <input type="radio" id="pm-recent" name="pm" value="recent" data-bind="paceMode"><label for="pm-recent">14 days</label>
+            <input type="radio" id="pm-start" name="pm" value="start" data-bind="paceMode"><label for="pm-start">Since start</label>
+            <input type="radio" id="pm-custom" name="pm" value="custom" data-bind="paceMode"><label for="pm-custom">Custom</label>
+          </div>
+        </div>
+        <div class="ctrl">
+          <label class="lab" for="custom-pace-v">Custom pace (eps/day)</label>
+          <input class="field num" type="number" id="custom-pace-v" min="0.1" max="100" step="0.5" data-bind="customPace">
+        </div>
+        <div class="ctrl">
+          <span class="lab">Filler</span>
+          <label class="switch"><input type="checkbox" id="skip-v" data-bind="skipFiller"> Skip filler</label>
+        </div>
+      </div>
+      <p class="note" id="pace-note"></p>
+      <div class="whatif" id="whatif"></div>
+    </div>
+  </section>
+
+  <!-- ARCS -->
+  <section class="view" id="view-arcs" role="tabpanel" aria-labelledby="tab-arcs" hidden>
+    <div class="panel">
+      <div class="arcs-summary">
+        <div>
+          <div class="eyebrow">All arcs</div>
+          <h2 class="sec-title" id="arcs-title">Arcs</h2>
+          <p class="note" id="arcs-sub"></p>
+        </div>
+        <div class="controls">
+          <label class="switch"><input type="checkbox" id="shield-a" data-bind="shield"> Hide upcoming names</label>
+          <button class="btn" id="expand-all">Open all</button>
+        </div>
+      </div>
+    </div>
+    <div id="arc-groups"></div>
+  </section>
+
+  <!-- PLANNER -->
+  <section class="view" id="view-planner" role="tabpanel" aria-labelledby="tab-planner" hidden>
+    <div class="panel">
+      <div>
+        <div class="eyebrow">How long until</div>
+        <h2 class="sec-title">Time to reach a point</h2>
+      </div>
+      <div class="controls">
+        <div class="ctrl" style="flex:1 1 220px">
+          <label class="lab" for="plan-target">Destination</label>
+          <select class="field" id="plan-target"></select>
+        </div>
+        <div class="ctrl" id="plan-ep-wrap">
+          <label class="lab" for="plan-ep">Episode</label>
+          <input class="field num" type="number" id="plan-ep" min="1" value="500">
+        </div>
+      </div>
+      <div class="result" id="plan-result"></div>
+      <p class="note" id="plan-note"></p>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div>
+          <div class="eyebrow">Deadline</div>
+          <h2 class="sec-title">Catch up by a date</h2>
+        </div>
+        <div class="ctrl">
+          <label class="lab" for="plan-date">I want to be caught up by</label>
+          <input class="field" type="date" id="plan-date">
+        </div>
+        <div class="result" id="date-result"></div>
+      </div>
+      <div class="panel">
+        <div>
+          <div class="eyebrow">Daily budget</div>
+          <h2 class="sec-title">If I watch this much a day</h2>
+        </div>
+        <div class="ctrl">
+          <label class="lab" for="plan-hours">Time per day: <b id="plan-hours-out">1 h 30 m</b></label>
+          <input type="range" id="plan-hours" min="0.25" max="8" step="0.25" value="1.5">
+        </div>
+        <div class="result" id="hours-result"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">Pace table</div>
+          <h2 class="sec-title">Episodes a day vs. catch-up date</h2>
+        </div>
+        <p class="note" id="table-note"></p>
+      </div>
+      <div class="table-scroll"><table id="pace-table"></table></div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="view" id="view-stats" role="tabpanel" aria-labelledby="tab-stats" hidden>
+    <div class="tiles" id="stats-tiles"></div>
+
+    <div class="panel">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">Progress over time</div>
+          <h2 class="sec-title">Your voyage so far, and where it's heading</h2>
+        </div>
+        <div class="legend"><span><i class="w"></i>Episodes watched</span><span><i style="background:none;border-top:2px dashed var(--ink-2);height:0;border-radius:0"></i>Projection at your pace</span></div>
+      </div>
+      <div class="chart" id="trend"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="sec-head">
+          <div>
+            <div class="eyebrow">Activity</div>
+            <h2 class="sec-title">Episodes per day</h2>
+          </div>
+        </div>
+        <div class="chart" id="heat"></div>
+        <div class="heat-legend" aria-hidden="true">Less
+          <i style="background:var(--track)"></i><i style="background:var(--heat-1)"></i><i style="background:var(--heat-2)"></i><i style="background:var(--heat-3)"></i><i style="background:var(--heat-4)"></i>
+          More <span class="muted" style="margin-left:6px">(0 · 1 · 2–3 · 4–6 · 7+)</span></div>
+      </div>
+      <div class="panel">
+        <div class="sec-head">
+          <div>
+            <div class="eyebrow">Milestones</div>
+            <h2 class="sec-title">Next stops</h2>
+          </div>
+        </div>
+        <ul class="ms" id="milestones"></ul>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">Sagas</div>
+          <h2 class="sec-title">Episodes per saga</h2>
+        </div>
+        <div class="legend"><span><i class="w"></i>Watched</span><span><i></i>To go</span></div>
+      </div>
+      <div class="sagabars" id="sagabars"></div>
+    </div>
+  </section>
+
+  <!-- SETUP -->
+  <section class="view" id="view-setup" role="tabpanel" aria-labelledby="tab-setup" hidden>
+    <div class="panel">
+      <div>
+        <div class="eyebrow">Watch time</div>
+        <h2 class="sec-title">How you watch</h2>
+      </div>
+      <div>
+        <div class="setting">
+          <div class="t">Episode length</div>
+          <div class="c">
+            <div class="seg" role="radiogroup" aria-label="Episode length">
+              <input type="radio" id="ml-full" name="ml" value="full" data-bind="minsMode"><label for="ml-full">Full · 24 min</label>
+              <input type="radio" id="ml-skip" name="ml" value="skip" data-bind="minsMode"><label for="ml-skip">Skip intros · 20 min</label>
+              <input type="radio" id="ml-custom" name="ml" value="custom" data-bind="minsMode"><label for="ml-custom">Custom</label>
+            </div>
+            <input class="field num" type="number" id="custom-mins" min="1" max="60" step="1" data-bind="customMins" aria-label="Custom minutes per episode">
+          </div>
+          <div class="d">Full counts the opening, ending and next-episode preview. Skipping intros and previews saves about 4 minutes an episode.</div>
+        </div>
+        <div class="setting">
+          <div class="t"><label for="speed">Playback speed</label></div>
+          <div class="c">
+            <select class="field" id="speed" data-bind="speed">
+              <option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option>
+            </select>
+          </div>
+          <div class="d">All hours and dates in the app use this speed.</div>
+        </div>
+        <div class="setting">
+          <div class="t">Skip filler in estimates</div>
+          <div class="c"><label class="switch"><input type="checkbox" id="skip-s" data-bind="skipFiller"> <span class="sr">Skip filler</span></label></div>
+          <div class="d" id="filler-desc">Takes anime-only filler episodes out of time and date estimates. The list follows common fan filler guides; mixed canon/filler episodes count as canon.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div>
+        <div class="eyebrow">Spoilers</div>
+        <h2 class="sec-title">Spoiler shield</h2>
+      </div>
+      <div>
+        <div class="setting">
+          <div class="t">Hide names of upcoming arcs and sagas</div>
+          <div class="c"><label class="switch"><input type="checkbox" id="shield-s" data-bind="shield"> <span class="sr">Shield</span></label></div>
+          <div class="d">On by default. You see names only for arcs you've reached; later arcs show their length, timing and whether they're filler. Episode titles are never shown, because they often give things away.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div>
+        <div class="eyebrow">Your pace</div>
+        <h2 class="sec-title">Pace and history</h2>
+      </div>
+      <div>
+        <div class="setting">
+          <div class="t"><label for="start-date">I started watching One Piece on</label></div>
+          <div class="c"><input class="field" type="date" id="start-date" data-bind="startDate"></div>
+          <div class="d">Optional. Gives you a pace right away ("since I started"), before the app has a few days of your history.</div>
+        </div>
+        <div class="setting">
+          <div class="t"><label for="custom-pace-s">Custom pace (episodes a day)</label></div>
+          <div class="c"><input class="field num" type="number" id="custom-pace-s" min="0.1" max="100" step="0.5" data-bind="customPace"></div>
+          <div class="d">Used when you pick Custom, and by Auto until it has your real pace.</div>
+        </div>
+        <div class="setting" id="base-setting">
+          <div class="t"><label for="base-ep">Tracking started at episode</label></div>
+          <div class="c"><input class="field num" type="number" id="base-ep" min="0"></div>
+          <div class="d" id="base-desc">Your pace counts episodes watched after this point. Fix it here if you typed the wrong episode on day one.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div>
+        <div class="eyebrow">The anime</div>
+        <h2 class="sec-title">Latest episode</h2>
+      </div>
+      <div>
+        <div class="setting">
+          <div class="t"><label for="latest">Latest aired episode</label></div>
+          <div class="c"><input class="field num" type="number" id="latest" min="1156" max="3000" data-bind="latest"></div>
+          <div class="d">Episode 1180 aired on September 27, 2026. The anime is on a break and returns in 2027. Raise this number when new episodes come out and everything recalculates.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div>
+        <div class="eyebrow">Your data</div>
+        <h2 class="sec-title">Backup and reset</h2>
+      </div>
+      <p class="note" id="data-note"></p>
+      <div class="controls">
+        <button class="btn" id="copy-backup">Copy backup</button>
+        <button class="btn danger" id="reset">Reset progress</button>
+      </div>
+      <div class="ctrl">
+        <label class="lab" for="import-box">Restore from a backup</label>
+        <textarea class="field" id="import-box" placeholder="Paste a backup here"></textarea>
+        <div class="controls"><button class="btn" id="import-btn">Restore</button><span class="note" id="import-msg"></span></div>
+      </div>
+    </div>
+    <p class="foot">Fan-made tracker. Not affiliated with the creators, publisher or broadcasters of One Piece.</p>
+  </section>
+</main>
+
+<div class="tip" id="tip" hidden></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------------- Data ---------------- */
+const LATEST_DEFAULT = 1180;
+const SAGAS = ['East Blue Saga','Arabasta Saga','Sky Island Saga','Water 7 Saga','Thriller Bark Saga','Summit War Saga','Fish-Man Island Saga','Dressrosa Saga','Four Emperors Saga','Final Saga'];
+// [name, saga, first ep, last ep (null = ongoing), kind: c canon · f filler · m mixed]
+const ARCS_RAW = [
+  ['Romance Dawn',0,1,3,'c'],['Orange Town',0,4,8,'c'],['Syrup Village',0,9,18,'c'],['Baratie',0,19,30,'c'],
+  ['Arlong Park',0,31,44,'c'],["Buggy's Crew Side Story",0,45,47,'m'],['Loguetown',0,48,53,'c'],['Warship Island',0,54,61,'f'],
+  ['Reverse Mountain',1,62,63,'c'],['Whisky Peak',1,64,67,'c'],['Koby and Helmeppo',1,68,69,'m'],['Little Garden',1,70,77,'c'],
+  ['Drum Island',1,78,91,'c'],['Arabasta',1,92,130,'c'],['Post-Arabasta',1,131,135,'f'],
+  ['Goat Island',2,136,138,'f'],['Ruluka Island',2,139,143,'f'],['Jaya',2,144,152,'c'],['Skypiea',2,153,195,'c'],['G-8',2,196,206,'f'],
+  ['Long Ring Long Land',3,207,219,'c'],["Ocean's Dream",3,220,224,'f'],["Foxy's Return",3,225,226,'f'],['Water 7',3,227,263,'c'],
+  ['Enies Lobby',3,264,312,'c'],['Post-Enies Lobby',3,313,325,'c'],
+  ['Ice Hunter',4,326,336,'f'],['Thriller Bark',4,337,381,'c'],['Spa Island',4,382,384,'f'],
+  ['Sabaody Archipelago',5,385,405,'c'],['Amazon Lily',5,406,421,'c'],['Impel Down',5,422,425,'c'],['Little East Blue',5,426,429,'f'],
+  ['Impel Down, part 2',5,430,456,'c'],['Marineford',5,457,489,'c'],['Post-War',5,490,516,'c'],
+  ['Return to Sabaody',6,517,522,'c'],['Fish-Man Island',6,523,574,'c'],
+  ["Z's Ambition",7,575,578,'f'],['Punk Hazard',7,579,625,'c'],['Caesar Retrieval',7,626,628,'f'],['Dressrosa',7,629,746,'c'],
+  ['Silver Mine',8,747,750,'f'],['Zou',8,751,779,'c'],['Marine Rookie',8,780,782,'f'],['Whole Cake Island',8,783,877,'c'],
+  ['Reverie',8,878,889,'c'],['Wano Country',8,890,1085,'c'],
+  ['Egghead',9,1086,1155,'c'],['Elbaph',9,1156,null,'c']
+];
+// Anime-only filler episodes (common fan guides). Mixed canon/filler episodes are not listed.
+const FILLER = [[50,51],[54,60],[98,99],[102,102],[131,143],[196,206],[213,216],[220,225],[279,283],[291,292],[303,303],
+  [317,319],[326,336],[382,384],[406,407],[426,429],[457,458],[492,492],[499,499],[506,506],[542,542],[575,578],[590,590],
+  [626,628],[747,750],[775,775],[780,782],[895,896],[907,907],[1029,1030]];
+const MAX_EP = 3000;
+const fillerPrefix = (() => {
+  const isF = new Uint8Array(MAX_EP + 2);
+  for (const [a, b] of FILLER) for (let e = a; e <= b; e++) isF[e] = 1;
+  const p = new Uint32Array(MAX_EP + 2);
+  for (let i = 1; i <= MAX_EP + 1; i++) p[i] = p[i - 1] + isF[i];
+  return p;
+})();
+const fillerIn = (a, b) => { a = Math.max(1, a); b = Math.min(MAX_EP, b); return b < a ? 0 : fillerPrefix[b] - fillerPrefix[a - 1]; };
+
+/* ---------------- Helpers ---------------- */
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf = new Intl.NumberFormat();
+const fmtN = (n) => nf.format(Math.round(n));
+const fmt1 = (n) => (Math.round(n * 10) / 10).toLocaleString(undefined, {maximumFractionDigits: 1});
+const plural = (n, w, ws) => fmtN(n) + ' ' + (Math.round(n) === 1 ? w : (ws || w + 's'));
+const pad = (n) => String(n).padStart(2, '0');
+function todayStr() { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function dayNum(s) { const [y, m, d] = s.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); }
+function numToStr(n) { const d = new Date(n * 864e5); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()); }
+const validDate = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(dayNum(s));
+function dateLabel(n, withYear = true) {
+  const d = new Date(n * 864e5);
+  const o = {month: 'short', day: 'numeric', timeZone: 'UTC'};
+  if (withYear) o.year = 'numeric';
+  return d.toLocaleDateString(undefined, o);
+}
+function fmtDur(min) {
+  min = Math.max(0, Math.round(min));
+  if (min < 60) return min + ' m';
+  const h = Math.floor(min / 60), m = min % 60;
+  if (h < 100) return m ? h + ' h ' + m + ' m' : h + ' h';
+  return fmtN(h) + ' h';
+}
+function fmtSpan(days) {
+  if (days <= 0) return 'today';
+  if (days === 1) return 'tomorrow';
+  if (days < 60) return 'in ' + days + ' days';
+  if (days < 730) return 'in ' + fmt1(days / 30.44) + ' months';
+  return 'in ' + fmt1(days / 365.25) + ' years';
+}
+
+/* ---------------- State ---------------- */
+const LS_KEY = 'op-voyage-log-v1';
+function defaultState() {
+  return {v: 1, ep: 0, latest: LATEST_DEFAULT, minsMode: 'full', customMins: 22, speed: 1, skipFiller: false, shield: true,
+    paceMode: 'auto', customPace: 3, startDate: '', base: null, log: {}, updatedAt: 0};
+}
+function sanitize(s) {
+  const d = defaultState();
+  if (!s || typeof s !== 'object') return d;
+  const o = Object.assign({}, d);
+  o.latest = clamp(Math.round(+s.latest) || LATEST_DEFAULT, 1156, MAX_EP);
+  o.ep = clamp(Math.round(+s.ep) || 0, 0, o.latest);
+  o.minsMode = ['full', 'skip', 'custom'].includes(s.minsMode) ? s.minsMode : 'full';
+  o.customMins = clamp(+s.customMins || 22, 1, 60);
+  o.speed = [1, 1.25, 1.5, 1.75, 2].includes(+s.speed) ? +s.speed : 1;
+  o.skipFiller = !!s.skipFiller;
+  o.shield = s.shield !== false;
+  o.paceMode = ['auto', 'recent', 'start', 'custom'].includes(s.paceMode) ? s.paceMode : 'auto';
+  o.customPace = clamp(+s.customPace || 3, 0.1, 100);
+  o.startDate = validDate(s.startDate) ? s.startDate : '';
+  o.base = (s.base && validDate(s.base.d)) ? {d: s.base.d, e: clamp(Math.round(+s.base.e) || 0, 0, MAX_EP)} : null;
+  o.log = {};
+  if (s.log && typeof s.log === 'object') {
+    for (const k of Object.keys(s.log)) if (validDate(k)) o.log[k] = clamp(Math.round(+s.log[k]) || 0, 0, MAX_EP);
+  }
+  o.updatedAt = +s.updatedAt || 0;
+  return o;
+}
+function loadLocal() { try { const raw = localStorage.getItem(LS_KEY); return raw ? sanitize(JSON.parse(raw)) : null; } catch (e) { return null; } }
+function saveLocal() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
+
+let state = loadLocal() || defaultState();
+
+/* ---------------- Cloud sync (claude.ai account) ---------------- */
+let docRef = null, firstSynced = false, saveTimer = null, writing = false, dirty = false;
+function setSync(s) {
+  const el = $('#sync');
+  const text = {local: 'Saved on this device', connecting: 'Connecting to your account…', cloud: 'Synced to your account',
+    saving: 'Saving…', slow: 'Saved on this device · account not reachable yet', error: 'Saved on this device · sync paused'}[s] || '';
+  el.dataset.s = s; $('#sync-text').textContent = text;
+  $('#data-note').textContent = (s === 'cloud' || s === 'saving')
+    ? 'Your progress is saved to your claude.ai account, so it follows you to any device where you open this page. A copy is also kept in this browser.'
+    : 'Your progress is saved on this device, inside this app. It stays when you close the app, but is erased if you delete the app from your home screen. Use Copy backup to keep a copy or move it to another device.';
+}
+function persist() {
+  state.updatedAt = Date.now();
+  saveLocal();
+  if (docRef) { dirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(flush, 700); }
+}
+async function flush() {
+  if (writing || !dirty || !docRef) return;
+  writing = true; dirty = false; setSync('saving');
+  try {
+    await docRef.set({v: 1, state: JSON.parse(JSON.stringify(state))});
+    setSync('cloud');
+  } catch (e) {
+    if (e && e.code === 'unavailable') { dirty = true; setTimeout(flush, 1500 + Math.random() * 1500); }
+    else setSync('error');
+  }
+  writing = false;
+  if (dirty) { clearTimeout(saveTimer); saveTimer = setTimeout(flush, 300); }
+}
+async function initCloud() {
+  if (!window.claude || typeof window.claude.use !== 'function') return;
+  try {
+    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    if (!db || !user) return;
+    const uid = await user.id();
+    if (!uid) return;
+    docRef = db.doc('data/users/' + uid + '/voyage');
+    setSync('connecting');
+    const timer = setTimeout(() => { if (!firstSynced) setSync('slow'); }, 10000);
+    docRef.onSnapshot((snap) => {
+      const remote = snap.exists && snap.data() && snap.data().state ? sanitize(snap.data().state) : null;
+      if (!firstSynced) {
+        if (snap.metadata.fromCache) { if (remote && remote.updatedAt > state.updatedAt) adopt(remote); return; }
+        firstSynced = true; clearTimeout(timer);
+        if (remote && remote.updatedAt >= state.updatedAt) { adopt(remote); setSync('cloud'); }
+        else if (state.updatedAt > 0) { dirty = true; flush(); }
+        else setSync('cloud');
+        return;
+      }
+      if (remote && remote.updatedAt > state.updatedAt && !snap.metadata.hasPendingWrites) adopt(remote);
+    }, () => { clearTimeout(timer); docRef = null; setSync('error'); });
+  } catch (e) { /* stays local */ }
+}
+function adopt(remote) { state = remote; saveLocal(); renderAll(); }
+
+/* ---------------- Derived numbers ---------------- */
+let revealedArcs = new Set();
+const openSagas = new Set();
+let openSagasInit = false;
+
+function minsPerEp() {
+  const m = state.minsMode === 'full' ? 24 : state.minsMode === 'skip' ? 20 : clamp(+state.customMins || 22, 1, 60);
+  return m / state.speed;
+}
+function arcsList() {
+  const L = state.latest;
+  return ARCS_RAW.filter(r => r[2] <= L).map((r, i) => ({i, n: i + 1, name: r[0], saga: r[1], a: r[2], b: Math.min(r[3] == null ? L : r[3], L), kind: r[4], ongoing: r[3] == null}));
+}
+function sagasList(arcs) {
+  const out = [];
+  arcs.forEach(a => {
+    let s = out[a.saga];
+    if (!s) s = out[a.saga] = {i: a.saga, n: a.saga + 1, name: SAGAS[a.saga], a: a.a, b: a.b, arcs: []};
+    s.a = Math.min(s.a, a.a); s.b = Math.max(s.b, a.b); s.arcs.push(a);
+  });
+  return out.filter(Boolean);
+}
+// episodes still to watch in [a, b], honoring the skip-filler setting
+const toWatch = (a, b) => b < a ? 0 : (b - a + 1) - (state.skipFiller ? fillerIn(a, b) : 0);
+
+function dailyHistory() {
+  if (!state.base) return [];
+  const t = dayNum(todayStr()), b = dayNum(state.base.d);
+  if (b > t) return [];
+  const from = Math.max(b, t - 1100);
+  const out = [];
+  let prev = state.base.e;
+  if (from > b) { // carry forward the last value before the window
+    const keys = Object.keys(state.log).filter(k => dayNum(k) < from).sort();
+    if (keys.length) prev = state.log[keys[keys.length - 1]];
+  }
+  for (let d = from; d <= t; d++) {
+    const k = numToStr(d);
+    const e = (k in state.log) ? state.log[k] : prev;
+    out.push({d, e, w: Math.max(0, e - prev)});
+    prev = e;
+  }
+  return out;
+}
+function paceOver(daily) {
+  if (!daily.length) return null;
+  let days = daily.length;
+  if (days > 1 && daily[days - 1].w === 0) days -= 1; // today isn't over yet
+  const sum = daily.slice(0, days).reduce((s, x) => s + x.w, 0);
+  return {value: sum / days, days, sum};
+}
+function compute() {
+  const L = state.latest, ep = clamp(state.ep, 0, L), m = minsPerEp(), t = dayNum(todayStr());
+  const arcs = arcsList(), sagas = sagasList(arcs);
+  const next = ep + 1;
+  const caught = ep >= L;
+  const cur = caught ? arcs[arcs.length - 1] : arcs.find(a => next >= a.a && next <= a.b);
+  const curSaga = sagas.find(s => s.i === cur.saga);
+  const daily = dailyHistory();
+  const recent = paceOver(daily.slice(-14));
+  const tracked = paceOver(daily);
+  let startPace = null;
+  if (state.startDate && dayNum(state.startDate) <= t && ep > 0) {
+    const days = t - dayNum(state.startDate) + 1;
+    startPace = {value: ep / days, days};
+  }
+  const custom = clamp(+state.customPace || 3, 0.1, 100);
+  let pace;
+  const P = (v, src, label) => ({v, src, label});
+  const rOK = recent && recent.value > 0, sOK = startPace && startPace.value > 0;
+  if (state.paceMode === 'recent' && rOK) pace = P(recent.value, 'recent', 'your last ' + plural(recent.days, 'day'));
+  else if (state.paceMode === 'start' && sOK) pace = P(startPace.value, 'start', 'since you started');
+  else if (state.paceMode === 'custom') pace = P(custom, 'custom', 'your custom pace');
+  else if (state.paceMode === 'auto' && rOK && recent.days >= 3) pace = P(recent.value, 'recent', 'your last ' + plural(recent.days, 'day'));
+  else if (state.paceMode === 'auto' && sOK) pace = P(startPace.value, 'start', 'since you started');
+  else pace = P(custom, 'custom', state.paceMode === 'custom' || state.paceMode === 'auto' ? 'your custom pace' : 'your custom pace (not enough history yet)');
+
+  const remainEps = toWatch(next, L);
+  const remainMin = remainEps * m;
+  const daysLeft = remainEps > 0 ? Math.ceil(remainEps / pace.v) : 0;
+  const fillerTotal = fillerIn(1, L), fillerWatched = fillerIn(1, ep);
+  const todayW = daily.length && daily[daily.length - 1].d === t ? daily[daily.length - 1].w : 0;
+  const arcsDone = arcs.filter(a => ep >= a.b).length;
+  const sagasDone = sagas.filter(s => ep >= s.b).length;
+  return {L, ep, m, t, arcs, sagas, next, caught, cur, curSaga, daily, recent, tracked, startPace, pace,
+    remainEps, remainMin, daysLeft, finishDay: t + daysLeft, fillerTotal, fillerWatched,
+    canonTotal: L - fillerTotal, canonWatched: ep - fillerWatched, todayW, arcsDone, sagasDone,
+    pct: L ? ep / L * 100 : 0};
+}
+const isRevealed = (a, D) => !state.shield || a.a <= D.next || revealedArcs.has(a.i);
+const sagaRevealed = (s, D) => !state.shield || s.a <= D.next;
+const arcLabel = (a, D) => isRevealed(a, D) ? a.name : 'Arc ' + a.n;
+const sagaLabel = (s, D) => sagaRevealed(s, D) ? s.name : 'Saga ' + s.n;
+const etaDay = (eps, D) => D.t + Math.ceil(eps / D.pace.v);
+const pctText = (p) => p >= 100 ? '100' : p === 0 ? '0' : p < 0.1 ? '0.1' : (Math.floor(p * 10) / 10).toFixed(1);
+
+/* ---------------- Render: Voyage ---------------- */
+function renderVoyage(D) {
+  const inp = $('#ep-input');
+  inp.max = D.L;
+  if (document.activeElement !== inp) inp.value = D.ep;
+  $('#ep-latest').textContent = fmtN(D.L);
+  $('#scale-end').textContent = 'Ep ' + fmtN(D.L);
+  $('#onboard').hidden = !!state.base;
+  const pt = pctText(D.pct);
+  $('#pct').innerHTML = esc(pt) + '<span>%</span>';
+  $('#pct-sub').textContent = D.caught ? 'caught up with the anime' : 'of the anime so far';
+  const w = clamp(D.pct, 0, 100);
+  $('#bigbar-fill').style.width = w + '%';
+  $('#bigship').style.left = w + '%';
+  $('#bigbar').setAttribute('aria-valuenow', pt);
+
+  const facts = [];
+  if (D.caught) {
+    facts.push(['Caught up', 'Every aired episode watched']);
+    facts.push(['New episodes in 2027', 'Raise the latest episode in Setup when they air']);
+  } else {
+    facts.push([plural(D.remainEps, 'episode') + ' to go', state.skipFiller ? 'filler skipped (' + fmtN(fillerIn(D.next, D.L)) + ' eps)' : 'until you are caught up']);
+    facts.push([fmtDur(D.remainMin) + ' left', fmt1(D.remainMin / 1440) + ' days of nonstop watching']);
+    facts.push(['Done around ' + dateLabel(D.finishDay), 'at ' + fmt1(D.pace.v) + ' eps/day, ' + D.pace.label]);
+  }
+  facts.push(state.base ? ['Today: ' + plural(D.todayW, 'episode'), fmtDur(D.todayW * D.m) + ' watched today'] : ['Episode ' + fmtN(D.ep), 'Enter where you are to start']);
+  $('#hero-facts').innerHTML = facts.map(f => '<li><b>' + esc(f[0]) + '</b><span>' + esc(f[1]) + '</span></li>').join('');
+
+  // Current arc card
+  const a = D.cur, len = a.b - a.a + 1, inArc = clamp(D.ep - a.a + 1, 0, len);
+  const arcLeft = toWatch(D.next, a.b);
+  const nextArc = D.arcs[a.i + 1];
+  let html = '<div class="eyebrow">' + (D.caught ? 'Latest arc' : 'Current arc · ' + a.n + ' of ' + D.arcs.length) + '</div>' +
+    '<div><h3>' + esc(a.name) + (a.kind === 'f' ? ' <span class="chip filler">Filler</span>' : a.kind === 'm' ? ' <span class="chip">Mixed</span>' : '') + '</h3>' +
+    '<div class="sub">' + esc(sagaLabel(D.curSaga, D)) + ' · episodes ' + fmtN(a.a) + '–' + fmtN(a.b) + (a.ongoing ? ' so far' : '') + '</div></div>' +
+    '<div class="bar" role="img" aria-label="' + Math.round(inArc / len * 100) + '% of this arc"><i style="width:' + (inArc / len * 100) + '%"></i></div>' +
+    '<div class="facts">' +
+      '<div class="fact"><b class="num">' + fmtN(inArc) + ' / ' + fmtN(len) + '</b><span>watched in this arc</span></div>' +
+      '<div class="fact"><b class="num">' + fmtDur(arcLeft * D.m) + '</b><span>' + plural(arcLeft, 'episode') + ' left</span></div>' +
+      '<div class="fact"><b>' + (arcLeft ? dateLabel(etaDay(arcLeft, D), false) : 'Done') + '</b><span>' + (arcLeft ? 'arc finished, ' + fmtSpan(etaDay(arcLeft, D) - D.t) : 'arc complete') + '</span></div>' +
+    '</div>';
+  if (nextArc) {
+    html += '<div class="nextup">Next: <b>' + esc(arcLabel(nextArc, D)) + '</b>' + (nextArc.kind === 'f' ? ' <span class="chip filler">Filler</span>' : '') +
+      ' · ' + plural(nextArc.b - nextArc.a + 1, 'ep') + ', starts in ' + plural(Math.max(0, nextArc.a - D.next), 'episode') + '</div>';
+  } else if (a.ongoing) {
+    html += '<div class="nextup">This arc is still airing. It continues when the anime returns in 2027.</div>';
+  }
+  $('#now-arc').innerHTML = html;
+
+  // Saga card
+  const s = D.curSaga, sl = s.b - s.a + 1, inS = clamp(D.ep - s.a + 1, 0, sl), sLeft = toWatch(D.next, s.b);
+  const sArcsDone = s.arcs.filter(x => D.ep >= x.b).length;
+  $('#now-saga').innerHTML = '<div class="eyebrow">Current saga · ' + s.n + ' of ' + D.sagas.length + '</div>' +
+    '<div><h3>' + esc(s.name) + '</h3><div class="sub">' + plural(s.arcs.length, 'arc') + ' · episodes ' + fmtN(s.a) + '–' + fmtN(s.b) + '</div></div>' +
+    '<div class="bar" role="img" aria-label="' + Math.round(inS / sl * 100) + '% of this saga"><i style="width:' + (inS / sl * 100) + '%"></i></div>' +
+    '<div class="facts">' +
+      '<div class="fact"><b class="num">' + Math.floor(inS / sl * 100) + '%</b><span>' + fmtN(inS) + ' of ' + fmtN(sl) + ' eps</span></div>' +
+      '<div class="fact"><b class="num">' + fmtDur(sLeft * D.m) + '</b><span>left in this saga</span></div>' +
+      '<div class="fact"><b class="num">' + sArcsDone + ' / ' + s.arcs.length + '</b><span>arcs done here</span></div>' +
+    '</div>' +
+    '<div class="nextup">' + (sLeft ? 'Saga finished around <b>' + dateLabel(etaDay(sLeft, D)) + '</b> at your pace' : 'Saga complete') + '</div>';
+
+  // Tiles
+  const watchedMin = D.ep * D.m;
+  const tiles = [
+    ['Time watched', fmtDur(watchedMin), fmt1(watchedMin / 1440) + ' days nonstop'],
+    ['Time left', fmtDur(D.remainMin), plural(D.remainEps, 'episode') + (state.skipFiller ? ', no filler' : '')],
+    ['Your pace', fmt1(D.pace.v) + '<small>eps/day</small>', fmtDur(D.pace.v * D.m) + ' a day · ' + D.pace.label],
+    ['Caught up by', D.caught ? 'Now' : dateLabel(D.finishDay), D.caught ? 'nothing left to watch' : fmtSpan(D.daysLeft)],
+    ['Canon progress', Math.floor(D.canonWatched / D.canonTotal * 1000) / 10 + '%', fmtN(D.canonWatched) + ' of ' + fmtN(D.canonTotal) + ' canon eps'],
+    ['Arcs complete', D.arcsDone + '<small>/ ' + D.arcs.length + '</small>', D.sagasDone + ' of ' + D.sagas.length + ' sagas done']
+  ];
+  $('#voyage-tiles').innerHTML = tiles.map(x => '<div class="tile"><div class="eyebrow">' + x[0] + '</div><div class="val num">' + x[1] + '</div><div class="sub">' + esc(x[2]) + '</div></div>').join('');
+
+  renderRoute(D);
+
+  // At this rate
+  $('#rate-title').textContent = D.caught ? 'You are caught up' : 'Caught up around ' + dateLabel(D.finishDay);
+  let note = 'Using ' + fmt1(D.pace.v) + ' episodes a day (' + D.pace.label + '), about ' + fmtDur(D.pace.v * D.m) + ' of watching a day.';
+  if (state.paceMode === 'recent' && D.pace.src !== 'recent') note += ' Your last 14 days need some logged episodes first.';
+  if (state.paceMode === 'start' && D.pace.src !== 'start') note += ' Add your start date in Setup to use this.';
+  if (state.paceMode === 'auto') note += ' Auto uses your last 14 days once you have 3 days of history, otherwise your start date, otherwise your custom pace.';
+  $('#pace-note').textContent = note;
+  const opts = [1, 2, 3, 5, 8, 12];
+  $('#whatif').innerHTML = opts.map(p => {
+    const days = D.remainEps ? Math.ceil(D.remainEps / p) : 0;
+    const on = Math.abs(p - D.pace.v) < 0.5;
+    return '<div class="' + (on ? 'on' : '') + '"><b>' + p + ' a day → ' + (days ? dateLabel(D.t + days, true) : 'now') + '</b><span>' + fmtDur(p * D.m) + '/day · ' + fmtSpan(days) + '</span></div>';
+  }).join('');
+}
+
+function shipSVG() {
+  return '<svg class="ship" viewBox="0 0 30 28" aria-hidden="true" style="left:VAR"><path d="M15 2 V19" stroke="currentColor" stroke-width="1.6"/><path d="M15.8 3.5 L25 17 H15.8 Z" fill="currentColor"/><path d="M14.2 6 L7 17 H14.2 Z" fill="currentColor" opacity=".7"/><path d="M3 19.5 H27 L23.5 25.5 H6.5 Z" fill="var(--red)"/></svg>';
+}
+function arcTip(a, D) {
+  const len = a.b - a.a + 1, w = clamp(D.ep - a.a + 1, 0, len);
+  const f = fillerIn(a.a, a.b);
+  const status = w >= len ? 'Done' : w > 0 || a === D.cur ? Math.floor(w / len * 100) + '% watched' : 'Upcoming';
+  return '<b>' + esc(arcLabel(a, D)) + '</b><br><span class="dim">' + esc(sagaLabel(D.sagas.find(s => s.i === a.saga), D)) + '</span><br>' +
+    'Episodes ' + fmtN(a.a) + '–' + fmtN(a.b) + ' · ' + plural(len, 'ep') + '<br>' +
+    fmtDur(toWatch(a.a, a.b) * D.m) + (a.kind === 'f' ? ' · filler arc' : f ? ' · ' + f + ' filler eps' : '') + '<br>' + status;
+}
+function renderRoute(D) {
+  let html = '', labels = '';
+  D.sagas.forEach(s => {
+    const sl = s.b - s.a + 1;
+    html += '<div class="r-saga" style="flex:' + sl + ' 1 0">';
+    s.arcs.forEach(a => {
+      const len = a.b - a.a + 1, w = clamp(D.ep - a.a + 1, 0, len), p = w / len * 100;
+      const isCur = a === D.cur && !D.caught;
+      html += '<div class="r-arc k-' + a.kind + '" style="flex:' + len + ' 1 0" data-tip="' + esc(arcTip(a, D)) + '"><i style="width:' + p + '%"></i>' +
+        (isCur ? '<span class="pin" style="left:' + p + '%"></span>' + shipSVG().replace('VAR', p + '%') : '') + '</div>';
+    });
+    html += '</div>';
+    labels += '<span style="flex:' + sl + ' 1 0" class="' + (s === D.curSaga ? 'cur' : '') + '" title="' + esc(sagaLabel(s, D)) + '">' + s.n + '</span>';
+  });
+  if (D.caught) {
+    // ship at the very end
+    html = html.replace(/(<\/div><\/div>)$/, '<span class="pin" style="left:100%"></span>' + shipSVG().replace('VAR', '100%') + '$1');
+  }
+  $('#route').innerHTML = html;
+  $('#route-labels').innerHTML = labels;
+  $('#route-note').textContent = 'You are in saga ' + D.curSaga.n + ' of ' + D.sagas.length + ' (' + sagaLabel(D.curSaga, D) + '). Hover or tap a segment for details; numbers under the route are sagas.';
+}
+
+/* ---------------- Render: Arcs ---------------- */
+function renderArcs(D) {
+  if (!openSagasInit) { openSagas.add(D.curSaga.i); openSagasInit = true; }
+  $('#arcs-title').textContent = D.caught ? 'All ' + D.arcs.length + ' arcs watched' : 'Arc ' + D.cur.n + ' of ' + D.arcs.length;
+  $('#arcs-sub').textContent = D.arcsDone + ' arcs and ' + D.sagasDone + ' sagas complete. Times use ' + fmt1(D.m) + ' min per episode' + (state.skipFiller ? ', filler skipped' : '') + '. Dates use ' + fmt1(D.pace.v) + ' eps/day.';
+  let html = '';
+  D.sagas.forEach(s => {
+    const sl = s.b - s.a + 1, inS = clamp(D.ep - s.a + 1, 0, sl), sLeft = toWatch(Math.max(D.next, s.a), s.b);
+    const rev = sagaRevealed(s, D);
+    const status = inS >= sl ? 'Complete' : inS > 0 ? Math.floor(inS / sl * 100) + '% watched' : 'Upcoming';
+    html += '<details class="saga" data-saga="' + s.i + '"' + (openSagas.has(s.i) ? ' open' : '') + '><summary>' +
+      '<div class="saga-head"><div><div class="eyebrow">Saga ' + s.n + ' · ' + plural(s.arcs.length, 'arc') + '</div>' +
+      '<h3><span class="chev" aria-hidden="true">›</span>' + (rev ? esc(s.name) : '<span class="muted">Hidden saga</span>') + '</h3></div>' +
+      '<div class="right"><b>' + esc(status) + '</b>' + fmtN(inS) + ' / ' + fmtN(sl) + ' eps' + (sLeft && inS < sl ? ' · ' + fmtDur(sLeft * D.m) + ' left' : '') + '</div></div>' +
+      '<div class="bar thin"><i style="width:' + (inS / sl * 100) + '%"></i></div></summary><div class="arc-list">';
+    s.arcs.forEach(a => {
+      const len = a.b - a.a + 1, w = clamp(D.ep - a.a + 1, 0, len);
+      const isCur = a === D.cur && !D.caught;
+      const done = w >= len;
+      const r = isRevealed(a, D);
+      const f = fillerIn(a.a, a.b);
+      const skipThis = state.skipFiller && a.kind === 'f';
+      let chips = '';
+      if (a.kind === 'f') chips += '<span class="chip filler">Filler</span>';
+      else if (a.kind === 'm') chips += '<span class="chip">Mixed</span>';
+      if (a.ongoing) chips += '<span class="chip">Ongoing</span>';
+      const nameHtml = r ? esc(a.name) : '<span class="hid">Upcoming arc</span> <button class="reveal" data-reveal="' + a.i + '">Show name</button>';
+      let meta = 'Ep ' + fmtN(a.a) + '–' + fmtN(a.b) + ' · ' + plural(len, 'ep') + ' · ' + (skipThis ? 'skipped' : fmtDur(toWatch(a.a, a.b) * D.m));
+      if (a.kind === 'c' && f) meta += ' · incl. ' + plural(f, 'filler ep');
+      let side;
+      if (done) side = '<span class="chip done">Done</span>';
+      else if (isCur) {
+        const left = toWatch(D.next, a.b);
+        side = '<span class="chip now">' + Math.floor(w / len * 100) + '%</span><span>' + plural(left, 'ep') + ' left · ' + dateLabel(etaDay(left, D), false) + '</span>';
+      } else {
+        const until = toWatch(D.next, a.a - 1);
+        side = '<b>' + dateLabel(etaDay(until, D), false) + '</b><span>starts in ' + fmtDur(until * D.m) + '</span>';
+      }
+      html += '<div class="arc-row' + (isCur ? ' is-current' : '') + '"><div class="arc-num">' + a.n + '</div><div class="arc-main" style="min-width:0">' +
+        '<div class="arc-name">' + nameHtml + chips + '</div><div class="arc-meta">' + meta + '</div>' +
+        '<div class="bar thin"><i style="width:' + (w / len * 100) + '%"></i></div></div><div class="arc-side">' + side + '</div></div>';
+    });
+    html += '</div></details>';
+  });
+  $('#arc-groups').innerHTML = html;
+  $('#expand-all').textContent = openSagas.size >= D.sagas.length ? 'Close all' : 'Open all';
+}
+
+/* ---------------- Render: Planner ---------------- */
+function plannerTargets(D) {
+  const t = [];
+  const nextArc = D.arcs[D.cur.i + 1];
+  if (!D.caught) t.push(['arc-end', 'End of the current arc (ep ' + fmtN(D.cur.b) + ')', D.cur.b]);
+  if (nextArc) t.push(['next-arc', 'Start of the next arc: ' + arcLabel(nextArc, D) + ' (ep ' + fmtN(nextArc.a) + ')', nextArc.a]);
+  if (!D.caught) t.push(['saga-end', 'End of the current saga (ep ' + fmtN(D.curSaga.b) + ')', D.curSaga.b]);
+  const nextSaga = D.sagas[D.curSaga.i + 1];
+  if (nextSaga) t.push(['next-saga', 'Start of ' + sagaLabel(nextSaga, D) + ' (ep ' + fmtN(nextSaga.a) + ')', nextSaga.a]);
+  const n100 = Math.floor(D.ep / 100) * 100 + 100;
+  if (n100 <= D.L) t.push(['next-100', 'Episode ' + fmtN(n100), n100]);
+  const half = Math.ceil(D.L / 2);
+  if (half > D.ep) t.push(['half', 'Halfway (ep ' + fmtN(half) + ')', half]);
+  t.push(['catchup', 'Caught up (ep ' + fmtN(D.L) + ')', D.L]);
+  t.push(['custom', 'A specific episode…', null]);
+  return t;
+}
+let planTargetKey = 'catchup';
+function renderPlanner(D) {
+  const targets = plannerTargets(D);
+  if (!targets.some(x => x[0] === planTargetKey)) planTargetKey = 'catchup';
+  const sel = $('#plan-target');
+  sel.innerHTML = targets.map(x => '<option value="' + x[0] + '"' + (x[0] === planTargetKey ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join('');
+  const custom = planTargetKey === 'custom';
+  $('#plan-ep-wrap').hidden = !custom;
+  const pe = $('#plan-ep'); pe.max = D.L;
+  let T = custom ? clamp(Math.round(+pe.value) || 1, 1, D.L) : targets.find(x => x[0] === planTargetKey)[2];
+  let res = '', pnote = '';
+  if (T <= D.ep) {
+    res = '<div><b>Already there</b><span>you have watched past episode ' + fmtN(T) + '</span></div>';
+  } else {
+    const eps = toWatch(D.next, T), all = T - D.ep, min = eps * D.m, days = Math.ceil(eps / D.pace.v);
+    res = '<div><b class="num">' + fmtN(eps) + '</b><span>episodes' + (state.skipFiller && all !== eps ? ' (' + fmtN(all - eps) + ' filler skipped)' : '') + '</span></div>' +
+      '<div><b class="num">' + fmtDur(min) + '</b><span>of watching at ' + state.speed + '×</span></div>' +
+      '<div><b class="num">' + plural(days, 'day') + '</b><span>at ' + fmt1(D.pace.v) + ' eps/day</span></div>' +
+      '<div><b>' + dateLabel(D.t + days) + '</b><span>arrival date</span></div>';
+    pnote = 'Binge it nonstop and you would arrive in ' + fmt1(min / 60) + ' hours. ';
+    if (!state.skipFiller) { const fs = fillerIn(D.next, T); if (fs) pnote += 'Skipping the ' + fs + ' filler episodes on the way saves ' + fmtDur(fs * D.m) + '.'; }
+  }
+  $('#plan-result').innerHTML = res;
+  $('#plan-note').textContent = pnote;
+
+  // Deadline
+  const dIn = $('#plan-date');
+  if (!dIn.value) dIn.value = numToStr(D.t + 90);
+  const target = validDate(dIn.value) ? dayNum(dIn.value) : D.t + 90;
+  const span = target - D.t;
+  if (D.caught) $('#date-result').innerHTML = '<div><b>Caught up</b><span>nothing left to plan</span></div>';
+  else if (span <= 0) $('#date-result').innerHTML = '<div><b>Pick a future date</b><span>the date has to be after today</span></div>';
+  else {
+    const perDay = D.remainEps / span;
+    $('#date-result').innerHTML = '<div><b class="num">' + fmt1(perDay) + '</b><span>episodes a day</span></div>' +
+      '<div><b class="num">' + fmtDur(perDay * D.m) + '</b><span>of watching a day</span></div>' +
+      '<div><b class="num">' + fmt1(perDay * 7) + '</b><span>episodes a week</span></div>' +
+      '<div><b>' + (perDay <= D.pace.v ? 'On track' : '+' + fmt1(perDay - D.pace.v) + '/day') + '</b><span>' + (perDay <= D.pace.v ? 'your current pace gets you there' : 'more than your current pace') + '</span></div>';
+  }
+
+  // Daily budget
+  const hrs = +$('#plan-hours').value || 1.5;
+  $('#plan-hours-out').textContent = fmtDur(hrs * 60);
+  const perDay = hrs * 60 / D.m;
+  const days = D.remainEps ? Math.ceil(D.remainEps / perDay) : 0;
+  $('#hours-result').innerHTML = '<div><b class="num">' + fmt1(perDay) + '</b><span>episodes a day</span></div>' +
+    '<div><b>' + (days ? dateLabel(D.t + days) : 'Now') + '</b><span>caught up ' + fmtSpan(days) + '</span></div>';
+
+  // Pace table
+  const rows = [0.5, 1, 2, 3, 4, 5, 6, 8, 10, 15, 20];
+  let closest = rows.reduce((b, p) => Math.abs(p - D.pace.v) < Math.abs(b - D.pace.v) ? p : b, rows[0]);
+  $('#table-note').textContent = 'Highlighted row is closest to your pace. ' + plural(D.remainEps, 'episode') + ' left.';
+  $('#pace-table').innerHTML = '<thead><tr><th>Eps / day</th><th>Time / day</th><th>Days</th><th>Caught up</th></tr></thead><tbody>' +
+    rows.map(p => {
+      const d = D.remainEps ? Math.ceil(D.remainEps / p) : 0;
+      return '<tr class="' + (p === closest ? 'on' : '') + '"><td class="num">' + p + '</td><td class="num">' + fmtDur(p * D.m) + '</td><td class="num">' + fmtN(d) + '</td><td>' + (d ? dateLabel(D.t + d) : 'Now') + '</td></tr>';
+    }).join('') + '</tbody>';
+}
+
+/* ---------------- Render: Stats ---------------- */
+function streaks(daily) {
+  let best = 0, run = 0;
+  daily.forEach(x => { run = x.w > 0 ? run + 1 : 0; best = Math.max(best, run); });
+  let cur = 0;
+  for (let i = daily.length - 1; i >= 0; i--) {
+    if (daily[i].w > 0) cur++;
+    else if (i === daily.length - 1) continue; // today not watched yet still keeps the streak
+    else break;
+  }
+  return {cur, best};
+}
+function renderStats(D) {
+  const st = streaks(D.daily);
+  const bestDay = D.daily.reduce((b, x) => x.w > (b ? b.w : 0) ? x : b, null);
+  const week = D.daily.slice(-7).reduce((s, x) => s + x.w, 0);
+  const trackedSum = D.daily.reduce((s, x) => s + x.w, 0);
+  const watchedMin = D.ep * D.m;
+  const tiles = [
+    ['Hours watched', fmtN(watchedMin / 60) + '<small>h</small>', 'about ' + fmtN(watchedMin / 120) + ' two-hour movies'],
+    ['Days nonstop', fmt1(watchedMin / 1440), 'if you watched without sleeping'],
+    ['This week', fmtN(week) + '<small>eps</small>', fmtDur(week * D.m) + ' in the last 7 days'],
+    ['Average', D.tracked ? fmt1(D.tracked.value) + '<small>eps/day</small>' : '—', D.tracked ? 'over ' + plural(D.tracked.days, 'tracked day') : 'starts once you log episodes'],
+    ['Streak', st.cur + '<small>' + (st.cur === 1 ? 'day' : 'days') + '</small>', 'best: ' + plural(st.best, 'day') + ' in a row'],
+    ['Best day', bestDay ? fmtN(bestDay.w) + '<small>eps</small>' : '—', bestDay ? dateLabel(bestDay.d) : 'no tracked days yet'],
+    ['Tracked so far', fmtN(trackedSum) + '<small>eps</small>', state.base ? 'since ' + dateLabel(dayNum(state.base.d)) : 'not started yet'],
+    ['Filler', fmtN(D.fillerWatched) + '<small>/ ' + fmtN(D.fillerTotal) + '</small>', 'filler episodes behind you'],
+    ['Episodes left', fmtN(D.L - D.ep), fmtN(D.canonTotal - D.canonWatched) + ' of them canon'],
+    ['Sagas complete', D.sagasDone + '<small>/ ' + D.sagas.length + '</small>', D.arcsDone + ' of ' + D.arcs.length + ' arcs']
+  ];
+  $('#stats-tiles').innerHTML = tiles.map(x => '<div class="tile"><div class="eyebrow">' + x[0] + '</div><div class="val num">' + x[1] + '</div><div class="sub">' + esc(x[2]) + '</div></div>').join('');
+  renderTrend(D);
+  renderHeat(D);
+  renderMilestones(D);
+  renderSagaBars(D);
+}
+function niceStep(range, target) {
+  const raw = range / target, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const n = raw / mag;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * mag;
+}
+let trendModel = null;
+function renderTrend(D) {
+  const box = $('#trend');
+  const W = Math.floor(box.clientWidth);
+  if (!W) return;
+  if (!state.base || !D.daily.length) {
+    box.innerHTML = '<div class="empty"><b>Your chart starts with your first episode</b>Enter the episode you are on in the Voyage tab. Each day you log episodes adds a point here, with a projection to your catch-up date.</div>';
+    trendModel = null; return;
+  }
+  const H = 240, pl = 44, pr = 18, pt = 16, pb = 30;
+  const x0 = D.daily[0].d;
+  const proj = !D.caught && D.pace.v > 0;
+  const x1 = Math.max(proj ? D.finishDay : D.t, x0 + 1);
+  const X = d => pl + (d - x0) / (x1 - x0) * (W - pl - pr);
+  const Y = e => pt + (1 - e / D.L) * (H - pt - pb);
+  let s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Episodes watched over time with projection">';
+  const ys = niceStep(D.L, 4);
+  for (let v = 0; v <= D.L; v += ys) s += '<line class="grid" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text x="' + (pl - 8) + '" y="' + (Y(v) + 3.5) + '" text-anchor="end">' + fmtN(v) + '</text>';
+  s += '<line class="grid" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(D.L) + '" y2="' + Y(D.L) + '" style="stroke-dasharray:2 3"/>';
+  // x labels
+  const nx = Math.max(2, Math.min(5, Math.floor((W - pl - pr) / 110)));
+  for (let i = 0; i <= nx; i++) {
+    const d = Math.round(x0 + (x1 - x0) * i / nx);
+    s += '<text x="' + X(d) + '" y="' + (H - 8) + '" text-anchor="' + (i === 0 ? 'start' : i === nx ? 'end' : 'middle') + '">' + esc(dateLabel(d, (x1 - x0) > 300)) + '</text>';
+  }
+  s += '<line class="axis" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(0) + '" y2="' + Y(0) + '"/>';
+  const pts = D.daily.map(p => X(p.d).toFixed(1) + ',' + Y(p.e).toFixed(1));
+  if (pts.length > 1) {
+    s += '<path class="area" d="M' + pts.join('L') + 'L' + X(D.daily[D.daily.length - 1].d).toFixed(1) + ',' + Y(0) + 'L' + X(x0).toFixed(1) + ',' + Y(0) + 'Z"/>';
+    s += '<path class="line" d="M' + pts.join('L') + '"/>';
+  }
+  if (proj) {
+    s += '<path class="proj" d="M' + X(D.t) + ',' + Y(D.ep) + 'L' + X(D.finishDay) + ',' + Y(D.L) + '"/>';
+    s += '<circle class="goal" cx="' + X(D.finishDay) + '" cy="' + Y(D.L) + '" r="5"/>';
+    const lx = X(D.finishDay);
+    s += '<text class="lbl" x="' + (lx - 8) + '" y="' + (Y(D.L) - 9) + '" text-anchor="end">Caught up ~' + esc(dateLabel(D.finishDay)) + '</text>';
+  }
+  s += '<circle class="dot" cx="' + X(D.t) + '" cy="' + Y(D.ep) + '" r="5"/>';
+  s += '<g id="xh" style="display:none"><line class="xhair" y1="' + pt + '" y2="' + Y(0) + '"/><circle class="dot" r="4.5"/></g>';
+  s += '<rect id="trend-hit" x="' + pl + '" y="0" width="' + (W - pl - pr) + '" height="' + H + '" fill="transparent"/></svg>';
+  box.innerHTML = s;
+  trendModel = {D, X, Y, x0, x1, pl, pr, W, proj};
+}
+function trendHover(e) {
+  if (!trendModel) return;
+  const {D, X, Y, x0, x1, pl, pr, W, proj} = trendModel;
+  const svg = $('#trend svg'); if (!svg) return;
+  const r = svg.getBoundingClientRect();
+  const px = e.clientX - r.left;
+  let d = Math.round(x0 + (px - pl) / (W - pl - pr) * (x1 - x0));
+  d = clamp(d, x0, proj ? x1 : D.t);
+  let ep, text;
+  if (d <= D.t) {
+    const row = D.daily.find(x => x.d === d) || D.daily[D.daily.length - 1];
+    ep = row.e;
+    text = '<b>' + esc(dateLabel(d)) + '</b><br>Episode ' + fmtN(ep) + '<br><span class="dim">' + plural(row.w, 'episode') + ' that day</span>';
+  } else {
+    const f = (d - D.t) / (D.finishDay - D.t);
+    ep = Math.round(D.ep + (D.L - D.ep) * f);
+    text = '<b>' + esc(dateLabel(d)) + '</b><br>Projected: episode ' + fmtN(ep) + '<br><span class="dim">at ' + fmt1(D.pace.v) + ' eps/day</span>';
+  }
+  const g = svg.querySelector('#xh');
+  g.style.display = '';
+  g.querySelector('line').setAttribute('x1', X(d)); g.querySelector('line').setAttribute('x2', X(d));
+  g.querySelector('circle').setAttribute('cx', X(d)); g.querySelector('circle').setAttribute('cy', Y(ep));
+  showTip(text, e.clientX, e.clientY);
+}
+function renderHeat(D) {
+  const box = $('#heat');
+  const W = Math.floor(box.clientWidth);
+  if (!W) return;
+  const cell = 13, gap = 3, lw = 24, th = 16;
+  const cols = clamp(Math.floor((W - lw) / (cell + gap)), 8, 26);
+  const t = D.t, dow = (new Date(t * 864e5).getUTCDay() + 6) % 7;
+  const first = t - dow - (cols - 1) * 7;
+  const wmap = new Map(D.daily.map(x => [x.d, x.w]));
+  const b = state.base ? dayNum(state.base.d) : Infinity;
+  const level = w => w <= 0 ? 'var(--track)' : w === 1 ? 'var(--heat-1)' : w <= 3 ? 'var(--heat-2)' : w <= 6 ? 'var(--heat-3)' : 'var(--heat-4)';
+  const sw = lw + cols * (cell + gap), sh = th + 7 * (cell + gap);
+  let s = '<svg width="' + sw + '" height="' + sh + '" viewBox="0 0 ' + sw + ' ' + sh + '" role="img" aria-label="Episodes watched per day, last ' + cols + ' weeks">';
+  ['Mon', '', 'Wed', '', 'Fri', '', ''].forEach((l, r) => { if (l) s += '<text x="0" y="' + (th + r * (cell + gap) + 10) + '">' + l + '</text>'; });
+  let lastMonth = -1;
+  for (let c = 0; c < cols; c++) {
+    const colStart = first + c * 7;
+    const mo = new Date(colStart * 864e5).getUTCMonth();
+    if (mo !== lastMonth && new Date(colStart * 864e5).getUTCDate() <= 7 && c < cols - 1) { s += '<text x="' + (lw + c * (cell + gap)) + '" y="10">' + esc(new Date(colStart * 864e5).toLocaleDateString(undefined, {month: 'short', timeZone: 'UTC'})) + '</text>'; lastMonth = mo; }
+    for (let r = 0; r < 7; r++) {
+      const d = colStart + r;
+      if (d > t) continue;
+      const w = wmap.get(d) || 0;
+      const pre = d < b;
+      const tip = '<b>' + esc(dateLabel(d)) + '</b><br>' + (pre ? 'Before tracking' : plural(w, 'episode') + (w ? ' · ' + fmtDur(w * D.m) : ''));
+      s += '<rect class="cell" x="' + (lw + c * (cell + gap)) + '" y="' + (th + r * (cell + gap)) + '" width="' + cell + '" height="' + cell + '" rx="3" fill="' + level(pre ? 0 : w) + '"' + (pre ? ' opacity=".45"' : '') + ' data-tip="' + esc(tip) + '"/>';
+    }
+  }
+  s += '</svg>';
+  box.innerHTML = s;
+}
+function renderMilestones(D) {
+  const L = D.L, list = new Map();
+  [1, 50].forEach(e => list.set(e, 'Episode ' + e));
+  for (let e = 100; e < L; e += 100) list.set(e, 'Episode ' + fmtN(e));
+  [[10, '10% of the way'], [25, 'A quarter of the way'], [50, 'Halfway'], [75, 'Three quarters'], [90, '90% of the way']].forEach(([p, n]) => {
+    const e = Math.ceil(L * p / 100); list.set(e, n + ' (ep ' + fmtN(e) + ')');
+  });
+  list.set(L, 'Caught up (ep ' + fmtN(L) + ')');
+  D.sagas.forEach(s => { if (s.b < L && s.b > D.ep && s.i === D.curSaga.i) list.set(s.b, 'Finish ' + sagaLabel(s, D)); });
+  const all = Array.from(list.entries()).sort((a, b) => a[0] - b[0]);
+  const reached = all.filter(x => x[0] <= D.ep).slice(-3);
+  const upcoming = all.filter(x => x[0] > D.ep).slice(0, 5);
+  const reachedOn = (e) => {
+    if (!state.base) return 'reached';
+    if (state.base.e >= e) return 'before tracking';
+    const row = D.daily.find(x => x.e >= e);
+    return row ? 'reached ' + dateLabel(row.d) : 'reached';
+  };
+  let html = '';
+  upcoming.forEach(([e, n]) => {
+    const eps = toWatch(D.next, e);
+    html += '<li><span class="mk" aria-hidden="true"></span><div><div class="nm">' + esc(n) + '</div><div class="sd">' + plural(e - D.ep, 'episode') + ' away · ' + fmtDur(eps * D.m) + '</div></div><div class="rt"><b>' + dateLabel(etaDay(eps, D), false) + '</b>' + fmtSpan(etaDay(eps, D) - D.t) + '</div></li>';
+  });
+  reached.reverse().forEach(([e, n]) => {
+    html += '<li class="got"><span class="mk" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5.2 4.2 7.4 8 3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span><div><div class="nm">' + esc(n) + '</div><div class="sd">' + esc(reachedOn(e)) + '</div></div><div class="rt">Done</div></li>';
+  });
+  $('#milestones').innerHTML = html || '<li><div></div><div class="sd">No milestones yet.</div><div></div></li>';
+}
+function renderSagaBars(D) {
+  const max = Math.max(...D.sagas.map(s => s.b - s.a + 1));
+  $('#sagabars').innerHTML = D.sagas.map(s => {
+    const sl = s.b - s.a + 1, w = clamp(D.ep - s.a + 1, 0, sl);
+    const rev = sagaRevealed(s, D);
+    const tip = '<b>' + esc(sagaLabel(s, D)) + '</b><br>Episodes ' + fmtN(s.a) + '–' + fmtN(s.b) + '<br>' + plural(sl, 'episode') + ' · ' + fmtDur(toWatch(s.a, s.b) * D.m) + '<br>' + fmtN(w) + ' watched';
+    return '<div class="sb" data-tip="' + esc(tip) + '"><div class="n' + (rev ? '' : ' hid') + '">' + esc(rev ? s.name.replace(' Saga', '') : 'Saga ' + s.n) + '</div>' +
+      '<div class="t" style="width:' + (sl / max * 100) + '%"><i style="width:' + (w / sl * 100) + '%"></i></div><div class="v">' + fmtN(w) + ' / ' + fmtN(sl) + '</div></div>';
+  }).join('');
+}
+
+/* ---------------- Render: Setup ---------------- */
+function renderSetup(D) {
+  const be = $('#base-ep');
+  $('#base-setting').hidden = !state.base;
+  if (state.base) {
+    if (document.activeElement !== be) be.value = state.base.e;
+    $('#base-desc').textContent = 'You started tracking on ' + dateLabel(dayNum(state.base.d)) + '. Your pace counts episodes watched after this point. Fix it here if you typed the wrong episode on day one.';
+  }
+  $('#custom-mins').disabled = state.minsMode !== 'custom';
+  $('#filler-desc').textContent = 'Takes the ' + D.fillerTotal + ' anime-only filler episodes out of time and date estimates. The list follows common fan filler guides; mixed canon/filler episodes count as canon.';
+}
+function syncControls() {
+  $$('[data-bind]').forEach(el => {
+    const k = el.dataset.bind, v = state[k];
+    if (el.type === 'checkbox') el.checked = !!v;
+    else if (el.type === 'radio') el.checked = String(v) === el.value;
+    else if (document.activeElement !== el) el.value = v == null ? '' : String(v);
+  });
+}
+
+/* ---------------- Render all + views ---------------- */
+const VIEWS = ['voyage', 'arcs', 'planner', 'stats', 'setup'];
+let view = 'voyage';
+function renderAll() {
+  const D = compute();
+  renderVoyage(D);
+  renderArcs(D);
+  renderPlanner(D);
+  if (view === 'stats') renderStats(D);
+  renderSetup(D);
+  syncControls();
+}
+function showView(v, scroll) {
+  if (!VIEWS.includes(v)) v = 'voyage';
+  view = v;
+  VIEWS.forEach(n => { $('#view-' + n).hidden = n !== v; $('#tab-' + n).setAttribute('aria-selected', String(n === v)); });
+  hideTip();
+  if (v === 'stats') renderStats(compute());
+  if (scroll) window.scrollTo(0, 0);
+}
+
+/* ---------------- Actions ---------------- */
+function setEp(v) {
+  v = clamp(Math.round(+v) || 0, 0, state.latest);
+  const t = todayStr();
+  if (!state.base) { state.base = {d: t, e: v}; state.log = {}; }
+  state.log[t] = v;
+  state.ep = v;
+  // keep history bounded
+  const keys = Object.keys(state.log).sort();
+  if (keys.length > 900) keys.slice(0, keys.length - 900).forEach(k => delete state.log[k]);
+  persist(); renderAll();
+}
+$('#ep-input').addEventListener('change', e => setEp(e.target.value));
+$('#ep-input').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+$('#ep-minus').addEventListener('click', () => setEp(state.ep - 1));
+$('#ep-plus').addEventListener('click', () => setEp(state.ep + 1));
+$('#quick').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) setEp(state.ep + (+b.dataset.add)); });
+
+document.addEventListener('change', e => {
+  const el = e.target, k = el.dataset && el.dataset.bind;
+  if (!k) return;
+  let v = el.type === 'checkbox' ? el.checked : el.value;
+  if (['customPace', 'customMins', 'speed', 'latest'].includes(k)) v = +v;
+  if (k === 'latest') { v = clamp(Math.round(v) || LATEST_DEFAULT, 1156, MAX_EP); state.ep = Math.min(state.ep, v); }
+  if (k === 'customPace') v = clamp(v || 3, 0.1, 100);
+  if (k === 'customMins') v = clamp(v || 22, 1, 60);
+  if (k === 'startDate' && v && (!validDate(v) || dayNum(v) > dayNum(todayStr()))) v = '';
+  if (k === 'customPace' && el.id === 'custom-pace-v') state.paceMode = 'custom';
+  state[k] = v;
+  persist(); renderAll();
+});
+$('#base-ep').addEventListener('change', e => {
+  if (!state.base) return;
+  state.base.e = clamp(Math.round(+e.target.value) || 0, 0, state.latest);
+  persist(); renderAll();
+});
+$('#arc-groups').addEventListener('click', e => {
+  const b = e.target.closest('[data-reveal]');
+  if (b) { e.preventDefault(); revealedArcs.add(+b.dataset.reveal); renderAll(); }
+});
+$('#arc-groups').addEventListener('toggle', e => {
+  const d = e.target.closest('details.saga'); if (!d) return;
+  const i = +d.dataset.saga;
+  if (d.open) openSagas.add(i); else openSagas.delete(i);
+  const D = compute();
+  $('#expand-all').textContent = openSagas.size >= D.sagas.length ? 'Close all' : 'Open all';
+}, true);
+$('#expand-all').addEventListener('click', () => {
+  const D = compute();
+  if (openSagas.size >= D.sagas.length) openSagas.clear(); else D.sagas.forEach(s => openSagas.add(s.i));
+  renderArcs(D);
+});
+$('#plan-target').addEventListener('change', e => { planTargetKey = e.target.value; renderPlanner(compute()); });
+$('#plan-ep').addEventListener('input', () => renderPlanner(compute()));
+$('#plan-date').addEventListener('change', () => renderPlanner(compute()));
+$('#plan-hours').addEventListener('input', () => renderPlanner(compute()));
+
+$$('.tab').forEach(b => b.addEventListener('click', () => {
+  const v = b.dataset.view;
+  if (location.hash !== '#' + v) location.hash = v; else showView(v, true);
+}));
+window.addEventListener('hashchange', () => showView(location.hash.slice(1), true));
+
+// Backup / restore / reset
+$('#copy-backup').addEventListener('click', e => {
+  const text = JSON.stringify(state);
+  const btn = e.currentTarget;
+  const done = (ok) => { btn.textContent = ok ? 'Copied' : 'Copy failed: backup is in the box below'; if (!ok) { const box = $('#import-box'); box.value = text; box.select(); } setTimeout(() => { btn.textContent = 'Copy backup'; }, 2500); };
+  try { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); } catch (err) { done(false); }
+});
+let importArmed = false;
+$('#import-btn').addEventListener('click', () => {
+  const msg = $('#import-msg');
+  let parsed;
+  try { parsed = JSON.parse($('#import-box').value); } catch (err) { msg.textContent = 'That is not a backup. Paste the full text you copied with Copy backup.'; return; }
+  if (!parsed || typeof parsed !== 'object' || !('ep' in parsed)) { msg.textContent = 'That text has no progress in it. Paste the full backup.'; return; }
+  if (!importArmed) { importArmed = true; msg.textContent = 'This replaces your current progress. Press Restore again to confirm.'; setTimeout(() => { importArmed = false; }, 5000); return; }
+  importArmed = false;
+  state = sanitize(parsed);
+  persist(); renderAll();
+  msg.textContent = 'Restored. You are on episode ' + fmtN(state.ep) + '.';
+  $('#import-box').value = '';
+});
+let resetTimer = null;
+$('#reset').addEventListener('click', e => {
+  const b = e.currentTarget;
+  if (!b.classList.contains('armed')) {
+    b.classList.add('armed'); b.textContent = 'Press again to erase progress';
+    resetTimer = setTimeout(() => { b.classList.remove('armed'); b.textContent = 'Reset progress'; }, 4000);
+    return;
+  }
+  clearTimeout(resetTimer);
+  b.classList.remove('armed'); b.textContent = 'Reset progress';
+  state.ep = 0; state.base = null; state.log = {};
+  revealedArcs = new Set();
+  persist(); renderAll();
+});
+
+/* ---------------- Tooltip ---------------- */
+const tip = $('#tip');
+function showTip(html, x, y) {
+  tip.innerHTML = html; tip.hidden = false;
+  const r = tip.getBoundingClientRect();
+  let left = x + 14, top = y + 16;
+  if (left + r.width > window.innerWidth - 8) left = x - r.width - 14;
+  if (left < 8) left = 8;
+  if (top + r.height > window.innerHeight - 8) top = y - r.height - 14;
+  if (top < 8) top = 8;
+  tip.style.left = left + 'px'; tip.style.top = top + 'px';
+}
+function hideTip() {
+  tip.hidden = true;
+  const g = document.querySelector('#trend #xh'); if (g) g.style.display = 'none';
+}
+document.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse') return;
+  if (e.target.id === 'trend-hit') { trendHover(e); return; }
+  const t = e.target.closest && e.target.closest('[data-tip]');
+  if (t) showTip(t.getAttribute('data-tip'), e.clientX, e.clientY); else if (!tip.hidden) hideTip();
+});
+document.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse') return;
+  if (e.target.id === 'trend-hit') { trendHover(e); return; }
+  const t = e.target.closest && e.target.closest('[data-tip]');
+  if (t) showTip(t.getAttribute('data-tip'), e.clientX, e.clientY); else hideTip();
+});
+document.addEventListener('pointerleave', hideTip);
+window.addEventListener('scroll', () => { if (!tip.hidden) hideTip(); }, {passive: true});
+
+let resizeTimer = null;
+window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (view === 'stats') renderStats(compute()); }, 150); });
+
+// Day rollover: re-render when the date changes while the page stays open
+let lastDay = todayStr();
+setInterval(() => { const d = todayStr(); if (d !== lastDay) { lastDay = d; renderAll(); } }, 60000);
+
+/* ---------------- Boot ---------------- */
+setSync('local');
+renderAll();
+showView(location.hash.slice(1), false);
+initCloud();
+})();
+</script>
+
+<script>if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); }); }</script>
+</body>
+</html>
