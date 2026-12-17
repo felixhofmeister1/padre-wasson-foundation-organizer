@@ -4,3 +4,6 @@ dev-dist/
 .vercel/
 *.local
 .DS_Store
+
+# The main repo ignores public/ folders; this app needs its own (icons, favicon).
+!public/
