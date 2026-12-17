@@ -6,7 +6,7 @@ import { Card, SectionTitle } from '../../components/ui/Card'
 import { Pressable } from '../../components/ui/Pressable'
 import { Sheet } from '../../components/ui/Sheet'
 import { cn } from '../../lib/cn'
-import { fmt, friendlyDate, relativeDays } from '../../lib/dates'
+import { fmt, friendlyDate, relativeDays, today } from '../../lib/dates'
 import { TYPE_LABEL, byDateTime, statusOn } from '../../lib/events'
 import { useCategoryLookup } from '../../lib/useCategories'
 import { useData } from '../../store/data'
@@ -249,7 +249,7 @@ export function Schedule({
   if (!items.length && !ongoing.length) return null
   return (
     <section>
-      <SectionTitle>Today’s schedule</SectionTitle>
+      <SectionTitle>{day === today() ? 'Today’s schedule' : 'Schedule'}</SectionTitle>
       <Card className="p-2">
         {ongoing.length > 0 && (
           <div className={cn('grid gap-2 p-1.5', ongoing.length > 1 && 'sm:grid-cols-2')}>

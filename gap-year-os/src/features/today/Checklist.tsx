@@ -7,6 +7,7 @@ import { EmptyState } from '../../components/ui/EmptyState'
 import { Pressable } from '../../components/ui/Pressable'
 import { celebrate } from '../../lib/celebrate'
 import { cn } from '../../lib/cn'
+import { today } from '../../lib/dates'
 import { useCategoryLookup } from '../../lib/useCategories'
 import type { DateStr } from '../../store/types'
 import { useUI } from '../../store/ui'
@@ -53,6 +54,7 @@ export function Checklist({
   }
 
   const pct = total ? doneCount / total : 0
+  const when = day === today() ? 'today' : 'this day'
 
   return (
     <Card className={cn('overflow-hidden transition-shadow duration-700', glow && 'shadow-[0_0_80px_-10px_var(--accent)]')}>
@@ -94,8 +96,8 @@ export function Checklist({
         <EmptyState
           compact
           icon={CircleCheck}
-          title="Nothing on your list today"
-          text="Add a daily goal you want to build, or a task for today."
+          title={`Nothing on your list ${when}`}
+          text={`Add a daily goal you want to build, or a task for ${when}.`}
           action="Add a daily goal"
           onAction={() => openCreate({ kind: 'habit' })}
         />
@@ -154,7 +156,7 @@ export function Checklist({
               onClick={() => openCreate({ kind: 'task', date: day })}
               className="flex min-h-12 w-full items-center gap-3 rounded-[18px] pl-3.5 text-sm text-faint hover:text-dim"
             >
-              <Plus size={18} /> Add for today
+              <Plus size={18} /> Add for {when}
             </Pressable>
           </li>
         </ul>
