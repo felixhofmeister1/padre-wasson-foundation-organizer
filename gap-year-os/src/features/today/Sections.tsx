@@ -29,8 +29,9 @@ export function Countdowns({ items, day }: { items: { event: PlanEvent; days: nu
   return (
     <section>
       <SectionTitle>Countdowns</SectionTitle>
-      <div className="-mx-5 overflow-x-auto px-5 pb-2 no-scrollbar md:-mx-8 md:px-8">
-        <div className="flex w-max gap-3">
+      {/* A swipeable row on phone and iPad; a neat grid in the desktop side column. */}
+      <div className="-mx-5 overflow-x-auto px-5 pb-2 no-scrollbar md:-mx-8 md:px-8 lg:mx-0 lg:overflow-visible lg:px-0">
+        <div className="flex w-max gap-3 lg:grid lg:w-auto lg:grid-cols-2">
           {items.map(({ event: e, days }, i) => {
             const c = cat(e.categoryId)
             return (
@@ -43,7 +44,7 @@ export function Countdowns({ items, day }: { items: { event: PlanEvent; days: nu
                 <Pressable
                   onClick={() => openEdit({ kind: 'event', id: e.id })}
                   pressScale={0.97}
-                  className="glass relative flex h-[168px] w-[168px] flex-col overflow-hidden rounded-[26px] p-4 text-left"
+                  className="glass relative flex h-[168px] w-[168px] flex-col overflow-hidden rounded-[26px] p-4 text-left lg:w-full"
                   style={{ ...catStyle(c.color), boxShadow: `var(--glass-highlight), var(--shadow), 0 0 44px -18px ${c.color}` }}
                 >
                   <div className="pointer-events-none absolute -top-10 -right-10 size-32 rounded-full opacity-25 blur-2xl" style={{ background: c.color }} />
@@ -63,7 +64,7 @@ export function Countdowns({ items, day }: { items: { event: PlanEvent; days: nu
             <Pressable
               onClick={() => setPicking(true)}
               pressScale={0.97}
-              className="flex h-[168px] w-[132px] flex-col items-center justify-center gap-2 rounded-[26px] border border-dashed border-line-strong text-sm text-faint hover:text-dim"
+              className="flex h-[168px] w-[132px] flex-col items-center justify-center gap-2 rounded-[26px] border border-dashed border-line-strong text-sm text-faint hover:text-dim lg:w-full"
             >
               <Pin size={20} />
               {items.length ? 'Pin another' : 'Pin a countdown'}
@@ -205,7 +206,7 @@ export function Overdue({ items, day }: { items: PlanEvent[]; day: DateStr }) {
                     <span className="block truncate font-medium">{e.title}</span>
                     <span className="num block truncate text-xs text-warn/90">
                       {TYPE_LABEL[e.type]} · {relativeDays(e.start, day)}
-                      <span className="hidden sm:inline"> · was {friendlyDate(e.start, day)}</span>
+                      <span className="hidden sm:inline"> · {fmt(e.start, 'EEE d MMM')}</span>
                     </span>
                   </span>
                 </Pressable>

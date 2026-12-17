@@ -13,14 +13,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <script>
-      // Apply the saved theme before the page paints, so there is no flash.
-      try {
-        var saved = JSON.parse(localStorage.getItem('gyos-data') || 'null')
-        var theme = saved && saved.state && saved.state.settings && saved.state.settings.theme
-        if (theme === 'light') document.documentElement.dataset.theme = 'light'
-      } catch (e) {}
-    </script>
+    <!-- Applies the saved light/dark theme before the page paints, so there is no flash. -->
+    <script src="/theme-boot.js"></script>
   </head>
   <body>
     <div id="root"></div>

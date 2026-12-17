@@ -353,9 +353,12 @@
 .clash-stripes {
   background-image: repeating-linear-gradient(
     135deg,
-    color-mix(in oklab, var(--warn) 55%, transparent) 0 4px,
+    color-mix(in oklab, var(--warn) var(--clash-strength, 55%), transparent) 0 4px,
     transparent 4px 9px
   );
+}
+:root[data-theme='light'] .clash-stripes {
+  --clash-strength: 35%;
 }
 
 /* Respect "reduce motion": stop every looping animation. */
