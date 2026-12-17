@@ -12,6 +12,7 @@ import { ConfirmHost } from './components/ui/confirm'
 import { ToastHost } from './components/ui/toast'
 import { ItemSheet } from './features/editor/ItemSheet'
 import { SearchSheet } from './features/search/SearchSheet'
+import { useReminders } from './lib/reminders'
 import { useShortcuts } from './lib/useShortcuts'
 import { useTheme } from './lib/useTheme'
 import { useUI } from './store/ui'
@@ -25,6 +26,7 @@ export default function App() {
   const openCreate = useUI((s) => s.openCreate)
   const openQuickAdd = () => openCreate()
   useShortcuts()
+  useReminders()
 
   return (
     // reducedMotion="user": animations are toned down when the device asks for less motion.

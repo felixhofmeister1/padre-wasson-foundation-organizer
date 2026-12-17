@@ -37,7 +37,7 @@ export function EmptyState({
         </div>
       </div>
       <div className="max-w-xs space-y-1.5">
-        <h3 className="text-lg font-semibold tracking-tight">{title}</h3>
+        <h3 className="text-lg font-semibold tracking-tight text-balance">{title}</h3>
         {text && <p className="text-sm leading-relaxed text-dim">{text}</p>}
       </div>
       {action && onAction && (

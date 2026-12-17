@@ -20,17 +20,17 @@ export function ScreenHeader({
 }) {
   const openSettings = useUI((s) => s.openSettings)
   return (
-    <header className="flex items-end justify-between gap-4 pb-6">
-      <div className="min-w-0">
-        {eyebrow && <div className="num mb-2 text-xs tracking-[0.18em] text-faint uppercase">{eyebrow}</div>}
-        <h1 className="text-[34px] leading-[1.05] font-semibold tracking-[-0.03em] md:text-[42px]">{title}</h1>
-      </div>
-      <div className="flex shrink-0 items-center gap-1">
-        {right}
-        <div className="flex items-center md:hidden">
+    <header className="pb-6">
+      <div className="flex min-h-11 items-center justify-between gap-3 md:min-h-0">
+        <div className="num min-w-0 text-xs tracking-[0.18em] text-faint uppercase">{eyebrow}</div>
+        <div className="-mr-2 flex shrink-0 items-center md:hidden">
           <IconButton icon={Search} label="Search" onClick={onSearch} />
           <IconButton icon={Settings} label="Settings" onClick={openSettings} />
         </div>
+      </div>
+      <div className="mt-1 flex items-end justify-between gap-4 md:mt-2">
+        <h1 className="min-w-0 text-[34px] leading-[1.05] font-semibold tracking-[-0.03em] md:text-[44px]">{title}</h1>
+        {right && <div className="flex shrink-0 items-center gap-1 pb-1">{right}</div>}
       </div>
     </header>
   )
