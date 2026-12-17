@@ -4,8 +4,9 @@ import { create } from 'zustand'
 import { Pressable } from './Pressable'
 
 /**
- * Short messages at the bottom of the screen, optionally with an action:
+ * Short messages at the top of the screen, optionally with an action:
  *   toast('Deleted', { label: 'Undo', onClick: restore })
+ * A duration of 0 keeps the message until its button is tapped.
  */
 type Toast = { id: number; message: string; action?: { label: string; onClick: () => void } }
 
@@ -16,7 +17,7 @@ export function toast(message: string, action?: Toast['action'], duration = 5000
   const id = nextId++
   // Only one message at a time keeps it calm.
   useToasts.setState({ toasts: [{ id, message, action }] })
-  setTimeout(() => dismiss(id), duration)
+  if (duration > 0) setTimeout(() => dismiss(id), duration)
 }
 
 function dismiss(id: number) {
