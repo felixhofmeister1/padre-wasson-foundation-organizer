@@ -10,6 +10,9 @@ import { TodayScreen } from './screens/TodayScreen'
 import { WeekScreen } from './screens/WeekScreen'
 import { ConfirmHost } from './components/ui/confirm'
 import { ToastHost } from './components/ui/toast'
+import { ItemSheet } from './features/editor/ItemSheet'
+import { SearchSheet } from './features/search/SearchSheet'
+import { useShortcuts } from './lib/useShortcuts'
 import { useTheme } from './lib/useTheme'
 import { useUI } from './store/ui'
 
@@ -18,8 +21,10 @@ export default function App() {
   const tab = useUI((s) => s.tab)
   const settingsOpen = useUI((s) => s.settingsOpen)
   const screenKey = settingsOpen ? 'settings' : tab
-  const openSearch = () => {}
-  const openQuickAdd = () => {}
+  const openSearch = useUI((s) => s.openSearch)
+  const openCreate = useUI((s) => s.openCreate)
+  const openQuickAdd = () => openCreate()
+  useShortcuts()
 
   return (
     // reducedMotion="user": animations are toned down when the device asks for less motion.
@@ -47,6 +52,8 @@ export default function App() {
 
       <Fab onClick={openQuickAdd} />
       <TabBar />
+      <ItemSheet />
+      <SearchSheet />
       <ToastHost />
       <ConfirmHost />
     </MotionConfig>

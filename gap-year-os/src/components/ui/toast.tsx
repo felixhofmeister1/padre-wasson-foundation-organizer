@@ -27,7 +27,7 @@ export function ToastHost() {
   const toasts = useToasts((s) => s.toasts)
   return createPortal(
     <div
-      className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+176px)] z-[80] flex flex-col items-center gap-2 px-4 md:bottom-[calc(env(safe-area-inset-bottom)+32px)]"
+      className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+12px)] md:pl-[100px] lg:pl-[228px] z-[80] flex flex-col items-center gap-2 px-4"
       aria-live="polite"
     >
       <AnimatePresence>
@@ -35,11 +35,11 @@ export function ToastHost() {
           <motion.div
             key={t.id}
             layout
-            initial={{ opacity: 0, y: 24, scale: 0.95 }}
+            initial={{ opacity: 0, y: -24, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.97 }}
+            exit={{ opacity: 0, y: -12, scale: 0.97, pointerEvents: 'none', transition: { duration: 0.15 } }}
             transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-            className="glass-strong pointer-events-auto flex min-h-13 max-w-md items-center gap-3 rounded-[20px] py-2 pr-2 pl-5 text-sm"
+            className="glass-strong pointer-events-auto flex min-h-13 w-full max-w-md items-center gap-3 rounded-[20px] py-2 pr-2 pl-5 text-sm"
           >
             <span className="flex-1">{t.message}</span>
             {t.action && (
