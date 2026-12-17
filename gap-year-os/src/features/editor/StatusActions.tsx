@@ -8,7 +8,7 @@ import { occursOn, statusOn } from '../../lib/events'
 import { isDoneOn, isSkippedOn, progressOn, streak, targetOn } from '../../lib/habits'
 import { useData } from '../../store/data'
 import type { DateStr, ItemRef } from '../../store/types'
-import { addToHabit, postpone, setEventStatus, skipHabit, toggleEventDone, toggleHabit, unskipHabit } from '../actions'
+import { addToHabit, postpone, setEventStatus, setGoalAchieved, skipHabit, toggleEventDone, toggleHabit, unskipHabit } from '../actions'
 import { Chip, DateInput } from './fields'
 
 /** Quick status buttons at the top of the editor: done, skip, postpone, log progress. */
@@ -149,7 +149,6 @@ function HabitStatus({ id, date }: { id: string; date: DateStr }) {
 
 function GoalStatus({ id }: { id: string }) {
   const g = useData((s) => s.goals.find((x) => x.id === id))
-  const update = useData((s) => s.updateGoal)
   if (!g) return null
   const done = g.status === 'done'
   return (
@@ -157,7 +156,7 @@ function GoalStatus({ id }: { id: string }) {
       <Button
         variant={done ? 'primary' : 'soft'}
         icon={done ? RotateCcw : Trophy}
-        onClick={() => update(id, { status: done ? 'active' : 'done' })}
+        onClick={() => setGoalAchieved(id, !done)}
         className="w-full"
       >
         {done ? 'Achieved! Tap to reopen' : 'Mark as achieved'}

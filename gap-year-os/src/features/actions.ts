@@ -1,4 +1,5 @@
 import { toast } from '../components/ui/toast'
+import { celebrate } from '../lib/celebrate'
 import { friendlyDate } from '../lib/dates'
 import { isDoneOn, targetOn } from '../lib/habits'
 import { useData } from '../store/data'
@@ -86,4 +87,25 @@ export function skipHabit(id: string, date: DateStr): void {
 
 export function unskipHabit(id: string, date: DateStr): void {
   useData.getState().logHabit(id, date, undefined)
+}
+
+/** Mark a goal as achieved (with confetti) or reopen it. */
+export function setGoalAchieved(id: string, achieved: boolean): void {
+  const s = useData.getState()
+  const g = s.goals.find((x) => x.id === id)
+  if (!g) return
+  s.updateGoal(id, { status: achieved ? 'done' : 'active' })
+  if (achieved) {
+    const color = s.categories.find((c) => c.id === g.categoryId)?.color
+    celebrate(color ? [color, '#ffffff', '#fbbf24'] : [])
+    toast(`Achieved “${g.title}”`, { label: 'Undo', onClick: () => useData.getState().updateGoal(id, { status: 'active' }) })
+  }
+}
+
+/** Nudge a hand-set goal's progress up or down. */
+export function nudgeGoal(id: string, by: number): void {
+  const s = useData.getState()
+  const g = s.goals.find((x) => x.id === id)
+  if (!g) return
+  s.updateGoal(id, { progress: Math.max(0, Math.min(100, Math.round((g.progress + by) / 5) * 5)) })
 }
