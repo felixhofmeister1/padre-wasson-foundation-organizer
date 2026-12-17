@@ -8,9 +8,13 @@ import { SettingsScreen } from './screens/SettingsScreen'
 import { TimelineScreen } from './screens/TimelineScreen'
 import { TodayScreen } from './screens/TodayScreen'
 import { WeekScreen } from './screens/WeekScreen'
+import { ConfirmHost } from './components/ui/confirm'
+import { ToastHost } from './components/ui/toast'
+import { useTheme } from './lib/useTheme'
 import { useUI } from './store/ui'
 
 export default function App() {
+  useTheme()
   const tab = useUI((s) => s.tab)
   const settingsOpen = useUI((s) => s.settingsOpen)
   const screenKey = settingsOpen ? 'settings' : tab
@@ -43,6 +47,8 @@ export default function App() {
 
       <Fab onClick={openQuickAdd} />
       <TabBar />
+      <ToastHost />
+      <ConfirmHost />
     </MotionConfig>
   )
 }
